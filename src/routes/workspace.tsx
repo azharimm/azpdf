@@ -1,15 +1,23 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { dispatch, useWorkspace, workspaceStore } from "../core/state/store";
 import { normalizeRotation } from "../core/state/workspace";
 import type { PageItem, SourceDoc } from "../core/state/types";
 import { inspectPdf, PdfInspectError } from "../core/pdf/inspect";
+import { clearThumbnails } from "../core/pdf/thumbs";
+import {
+  checkLimits,
+  detectDeviceProfile,
+  formatViolation,
+} from "../core/limits";
+import { JobCancelledError, LatestJob, throwIfCancelled } from "../core/jobs/latest";
 import { ExportDialog } from "../features/export/ExportDialog";
 import { ImageProject } from "../features/images/ImageProject";
 import { PageGrid } from "../features/workspace/components/PageGrid";
 import { PreviewModal } from "../features/workspace/components/PreviewModal";
 import { WorkspaceToolbar } from "../features/workspace/components/WorkspaceToolbar";
 import { WorkspaceTopBar } from "../features/workspace/components/WorkspaceTopBar";
+import { Button } from "../ui/Button";
 
 interface WorkspaceSearch {
   aksi?: string;
@@ -56,6 +64,11 @@ function WorkspaceScreen() {
     pages: PageItem[];
   } | null>(null);
   const [importErrors, setImportErrors] = useState<ImportError[]>([]);
+  const [importing, setImporting] = useState(false);
+  const importJob = useRef(new LatestJob());
+
+  // Batalkan impor berjalan saat layar dilepas.
+  useEffect(() => () => importJob.current.cancel(), []);
 
   // Beranda mengarahkan "Gambar ke PDF" ke tab proyek gambar.
   useEffect(() => {
@@ -63,47 +76,94 @@ function WorkspaceScreen() {
   }, [aksi]);
 
   const handleAddFiles = async (files: File[]) => {
+    if (files.length === 0) return;
+    const profile = detectDeviceProfile();
     const addedDocs: SourceDoc[] = [];
     const addedPages: PageItem[] = [];
     const errors: ImportError[] = [];
     const colorBase = workspaceStore.state.docs.length;
+    let bytesSoFar = workspaceStore.state.docs.reduce((total, doc) => total + doc.sizeBytes, 0);
+    let filesSoFar = workspaceStore.state.docs.length;
+    let pagesSoFar = workspaceStore.state.pages.length;
 
-    for (const file of files) {
-      try {
-        const bytes = await file.arrayBuffer();
-        const info = await inspectPdf(bytes);
-        const docId = newId("doc");
-        addedDocs.push({
-          id: docId,
-          name: file.name,
-          pageCount: info.pageCount,
-          sizeBytes: file.size,
-          colorIndex: colorBase + addedDocs.length,
-          bytes,
-        });
-        for (let index = 0; index < info.pageCount; index++) {
-          addedPages.push({
-            id: newId("page"),
-            sourceDocId: docId,
-            sourcePageIndex: index,
-            rotation: normalizeRotation(info.pageRotations[index] ?? 0),
-          });
+    setImporting(true);
+    try {
+      const completed = await importJob.current.run(async (signal) => {
+        for (const file of files) {
+          throwIfCancelled(signal);
+          try {
+            const bytes = await file.arrayBuffer();
+            throwIfCancelled(signal);
+            const info = await inspectPdf(bytes);
+            throwIfCancelled(signal);
+
+            const violations = checkLimits(profile, {
+              fileCount: filesSoFar + 1,
+              pageCount: pagesSoFar + info.pageCount,
+              totalBytes: bytesSoFar + file.size,
+            });
+            if (violations.length > 0) {
+              errors.push({
+                name: file.name,
+                message: violations.map(formatViolation).join(" "),
+              });
+              continue;
+            }
+
+            const docId = newId("doc");
+            addedDocs.push({
+              id: docId,
+              name: file.name,
+              pageCount: info.pageCount,
+              sizeBytes: file.size,
+              colorIndex: colorBase + addedDocs.length,
+              bytes,
+            });
+            for (let index = 0; index < info.pageCount; index++) {
+              addedPages.push({
+                id: newId("page"),
+                sourceDocId: docId,
+                sourcePageIndex: index,
+                rotation: normalizeRotation(info.pageRotations[index] ?? 0),
+              });
+            }
+            bytesSoFar += file.size;
+            filesSoFar += 1;
+            pagesSoFar += info.pageCount;
+          } catch (error) {
+            if (error instanceof JobCancelledError) throw error;
+            errors.push({
+              name: file.name,
+              message:
+                error instanceof PdfInspectError ? error.message : "Gagal membaca file.",
+            });
+          }
         }
-      } catch (error) {
-        errors.push({
-          name: file.name,
-          message:
-            error instanceof PdfInspectError
-              ? error.message
-              : "Gagal membaca file.",
-        });
-      }
-    }
+        return true;
+      });
 
-    if (addedDocs.length > 0) {
-      dispatch({ type: "add-docs", docs: addedDocs, pages: addedPages });
+      // Dibatalkan/dikalahkan: JANGAN terapkan hasil basi (F14).
+      if (!completed) return;
+      if (addedDocs.length > 0) {
+        dispatch({ type: "add-docs", docs: addedDocs, pages: addedPages });
+      }
+      setImportErrors(errors);
+    } finally {
+      setImporting(false);
     }
-    setImportErrors(errors);
+  };
+
+  const cancelImport = () => {
+    importJob.current.cancel();
+    setImporting(false);
+  };
+
+  const resetWorkspace = () => {
+    importJob.current.cancel();
+    clearThumbnails();
+    setPreviewId(null);
+    setImportErrors([]);
+    dispatch({ type: "reset" });
   };
 
   const previewIndex = useMemo(
@@ -156,7 +216,7 @@ function WorkspaceScreen() {
         </div>
       </div>
 
-      <main className="mx-auto max-w-6xl px-4 py-5">
+      <main id="main" className="mx-auto max-w-6xl px-4 py-5">
         {mode === "pdf" ? (
           <>
             {aksi && HINTS[aksi] ? (
@@ -165,7 +225,18 @@ function WorkspaceScreen() {
               </p>
             ) : null}
 
-            <WorkspaceToolbar onAddFiles={handleAddFiles} />
+            <WorkspaceToolbar onAddFiles={handleAddFiles} onReset={resetWorkspace} />
+
+            {importing ? (
+              <div className="mt-3 flex flex-wrap items-center gap-3 rounded-md border border-line bg-card px-3 py-2 text-sm text-ink-soft">
+                <span role="status" aria-live="polite">
+                  Membaca PDF…
+                </span>
+                <Button size="sm" variant="secondary" onClick={cancelImport}>
+                  Batalkan impor
+                </Button>
+              </div>
+            ) : null}
 
             {importErrors.length > 0 ? (
               <div

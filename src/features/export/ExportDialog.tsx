@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { PageItem, SourceDoc } from "../../core/state/types";
 import { dispatch } from "../../core/state/store";
 import { buildPdf, sanitizeFileName, savePdf } from "../../core/pdf/export";
+import { LatestJob, throwIfCancelled } from "../../core/jobs/latest";
 import { Button } from "../../ui/Button";
 import { Modal } from "../../ui/Modal";
 
@@ -26,6 +27,7 @@ export function ExportDialog({ open, onClose, docs, pages }: ExportDialogProps) 
   const [phase, setPhase] = useState<Phase>("form");
   const [fileName, setFileName] = useState("azpdf-output.pdf");
   const [message, setMessage] = useState("");
+  const exportJob = useRef(new LatestJob());
 
   useEffect(() => {
     if (open) {
@@ -35,13 +37,28 @@ export function ExportDialog({ open, onClose, docs, pages }: ExportDialogProps) 
     }
   }, [open, docs]);
 
+  // Batalkan ekspor berjalan saat dialog dilepas/ditutup.
+  useEffect(() => () => exportJob.current.cancel(), []);
+
   const run = async () => {
     setPhase("processing");
-    setMessage("Memproses output…");
+    setMessage("Memproses output...");
     dispatch({ type: "set-status", status: "processing" });
     try {
-      const bytes = await buildPdf(docs, pages);
-      const outcome = await savePdf(bytes, sanitizeFileName(fileName));
+      const outcome = await exportJob.current.run(async (signal) => {
+        throwIfCancelled(signal);
+        const bytes = await buildPdf(docs, pages);
+        throwIfCancelled(signal);
+        return savePdf(bytes, sanitizeFileName(fileName));
+      });
+
+      if (!outcome) {
+        // Dibatalkan: tidak ada file tulis/unduh yang dianggap berhasil (F14).
+        setMessage("Ekspor dibatalkan.");
+        dispatch({ type: "set-status", status: "cancelled" });
+        setPhase("done");
+        return;
+      }
       if (outcome === "saved") {
         setMessage("Tersimpan");
         dispatch({ type: "set-status", status: "ready-output" });
@@ -64,8 +81,18 @@ export function ExportDialog({ open, onClose, docs, pages }: ExportDialogProps) 
     }
   };
 
+  const cancel = () => {
+    exportJob.current.cancel();
+  };
+
+  // Menutup dialog (tombol header / Escape) juga membatalkan pekerjaan.
+  const requestClose = () => {
+    exportJob.current.cancel();
+    onClose();
+  };
+
   return (
-    <Modal open={open} onClose={onClose} title="Ekspor PDF">
+    <Modal open={open} onClose={requestClose} title="Ekspor PDF">
       {phase === "form" ? (
         <div className="space-y-3">
           <label className="block text-sm">
@@ -98,7 +125,7 @@ export function ExportDialog({ open, onClose, docs, pages }: ExportDialogProps) 
           </div>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-3" aria-busy={phase === "processing"}>
           <p
             role="status"
             aria-live="polite"
@@ -108,10 +135,16 @@ export function ExportDialog({ open, onClose, docs, pages }: ExportDialogProps) 
           >
             {message}
           </p>
-          <div className="flex justify-end">
-            <Button variant="secondary" onClick={onClose}>
-              Tutup
-            </Button>
+          <div className="flex justify-end gap-2">
+            {phase === "processing" ? (
+              <Button variant="secondary" onClick={cancel}>
+                Batalkan
+              </Button>
+            ) : (
+              <Button variant="secondary" onClick={onClose}>
+                Tutup
+              </Button>
+            )}
           </div>
         </div>
       )}

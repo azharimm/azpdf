@@ -26,7 +26,7 @@ export function ImageCard({
   const format = image.mime === "image/png" ? "PNG" : "JPEG";
 
   return (
-    <li className="group relative flex flex-col rounded-lg border border-line bg-card p-2">
+    <div className="group relative flex flex-col rounded-lg border border-line bg-card p-2">
       <div className="relative aspect-[1/1.414] w-full overflow-hidden rounded-md border border-line bg-rail">
         <span className="absolute inset-0 flex items-center justify-center p-1.5">
           <img
@@ -78,6 +78,6 @@ export function ImageCard({
           ✕
         </button>
       </div>
-    </li>
+    </div>
   );
 }

@@ -9,6 +9,12 @@ import {
   type ImagePaper,
 } from "../../core/image/layout";
 import { sanitizeFileName } from "../../core/pdf/export";
+import {
+  checkLimits,
+  detectDeviceProfile,
+  formatViolation,
+} from "../../core/limits";
+import { JobCancelledError, LatestJob, throwIfCancelled } from "../../core/jobs/latest";
 import { Button } from "../../ui/Button";
 import { ImageCard, type ProjectImage } from "./components/ImageCard";
 
@@ -51,6 +57,7 @@ function moveItem(list: ProjectImage[], id: string, toIndex: number): ProjectIma
 export function ImageProject({ onExportReady }: ImageProjectProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const dragging = useRef<string | null>(null);
+  const buildJob = useRef(new LatestJob());
   const [images, setImages] = useState<ProjectImage[]>([]);
   const [errors, setErrors] = useState<ProjectError[]>([]);
   const [paper, setPaper] = useState<ImagePaper>("a4");
@@ -59,27 +66,45 @@ export function ImageProject({ onExportReady }: ImageProjectProps) {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
 
-  // Lepaskan object URL saat komponen dilepas.
+  // Lepaskan object URL saat komponen dilepas; batalkan pekerjaan berjalan.
   const imagesRef = useRef(images);
   imagesRef.current = images;
   useEffect(
     () => () => {
+      buildJob.current.cancel();
       for (const image of imagesRef.current) URL.revokeObjectURL(image.url);
     },
     [],
   );
 
   const addFiles = async (files: File[]) => {
+    const profile = detectDeviceProfile();
     const added: ProjectImage[] = [];
     const failed: ProjectError[] = [];
+    let bytesSoFar = images.reduce((total, image) => total + image.bytes.byteLength, 0);
 
     for (const file of files) {
+      const prospectiveCount = images.length + added.length + 1;
+      const violations = checkLimits(profile, {
+        fileCount: prospectiveCount,
+        pageCount: prospectiveCount,
+        totalBytes: bytesSoFar + file.size,
+      });
+      if (violations.length > 0) {
+        failed.push({
+          name: file.name,
+          message: violations.map(formatViolation).join(" "),
+        });
+        continue;
+      }
+
       try {
         const decoded = await decodeImageFile(file);
         added.push({
           ...decoded,
           url: URL.createObjectURL(new Blob([decoded.bytes], { type: decoded.mime })),
         });
+        bytesSoFar += decoded.bytes.byteLength;
       } catch (error) {
         failed.push({
           name: file.name,
@@ -109,28 +134,40 @@ export function ImageProject({ onExportReady }: ImageProjectProps) {
 
   const createOutput = async () => {
     if (images.length === 0 || busy) return;
+    const snapshot = images.map(({ id, name, mime, bytes, width, height }) => ({
+      id,
+      name,
+      mime,
+      bytes,
+      width,
+      height,
+    }));
+    const settings = { paper, orientation, marginMm };
+
     setBusy(true);
     setStatus("Menyusun PDF...");
     try {
-      const bytes = await buildImagePdf(
-        images.map(({ id, name, mime, bytes: data, width, height }) => ({
-          id,
-          name,
-          mime,
-          bytes: data,
-          width,
-          height,
-        })),
-        { paper, orientation, marginMm },
-      );
+      const result = await buildJob.current.run(async (signal) => {
+        throwIfCancelled(signal);
+        const bytes = await buildImagePdf(snapshot, settings);
+        if (signal.aborted) throw new JobCancelledError();
+        return bytes;
+      });
+
+      if (!result) {
+        // Dibatalkan/dikalahkan: jangan kirim hasil basi ke dialog ekspor (F14).
+        setStatus("Penyusunan dibatalkan.");
+        return;
+      }
+
       const docId = newId("doc");
       const doc: SourceDoc = {
         id: docId,
         name: outputName(images),
         pageCount: images.length,
-        sizeBytes: bytes.byteLength,
+        sizeBytes: result.byteLength,
         colorIndex: 0,
-        bytes: bytes.slice().buffer as ArrayBuffer,
+        bytes: result.slice().buffer as ArrayBuffer,
       };
       const pages: PageItem[] = images.map((_, index) => ({
         id: newId("page"),
@@ -138,15 +175,21 @@ export function ImageProject({ onExportReady }: ImageProjectProps) {
         sourcePageIndex: index,
         rotation: 0,
       }));
-      setBusy(false);
       setStatus(null);
       onExportReady([doc], pages);
     } catch (error) {
-      setBusy(false);
       setStatus(
         error instanceof Error ? `Gagal menyusun PDF: ${error.message}` : "Gagal menyusun PDF.",
       );
+    } finally {
+      setBusy(false);
     }
+  };
+
+  const cancelOutput = () => {
+    buildJob.current.cancel();
+    setBusy(false);
+    setStatus("Penyusunan dibatalkan.");
   };
 
   return (
@@ -169,7 +212,8 @@ export function ImageProject({ onExportReady }: ImageProjectProps) {
             + Tambah JPEG/PNG
           </Button>
           <span className="text-xs text-ink-soft">
-            Proyek gambar terpisah · 1 gambar = 1 halaman
+            Proyek gambar terpisah · 1 gambar = 1 halaman · urutkan lewat tombol ↑/↓
+            tanpa perlu drag
           </span>
         </div>
 
@@ -201,7 +245,7 @@ export function ImageProject({ onExportReady }: ImageProjectProps) {
         ) : (
           <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4">
             {images.map((image, index) => (
-              <div
+              <li
                 key={image.id}
                 draggable
                 onDragStart={(event) => {
@@ -227,13 +271,13 @@ export function ImageProject({ onExportReady }: ImageProjectProps) {
                   canMoveUp={index > 0}
                   canMoveDown={index < images.length - 1}
                 />
-              </div>
+              </li>
             ))}
           </ul>
         )}
       </div>
 
-      <aside className="h-fit rounded-lg border border-line bg-card p-3">
+      <aside className="h-fit rounded-lg border border-line bg-card p-3" aria-busy={busy}>
         <h2 className="text-sm font-semibold text-ink">Pengaturan Gambar ke PDF</h2>
 
         <label className="mt-3 block text-xs text-ink-soft">
@@ -301,6 +345,12 @@ export function ImageProject({ onExportReady }: ImageProjectProps) {
         >
           {busy ? "Menyusun..." : "Buat & Ekspor PDF"}
         </Button>
+
+        {busy ? (
+          <Button variant="secondary" className="mt-2 w-full" onClick={cancelOutput}>
+            Batalkan penyusunan
+          </Button>
+        ) : null}
 
         {status ? (
           <p role="status" aria-live="polite" className="mt-2 text-xs text-ink-soft">

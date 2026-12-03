@@ -1,6 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { DEVICE_LIMITS, formatBytes } from "../core/limits";
 import { Logo } from "../ui/Logo";
+import { OfflineBadge } from "../ui/OfflineBadge";
 import { ThemeToggle } from "../ui/ThemeToggle";
 
 export const Route = createFileRoute("/")({ component: Home });
@@ -41,10 +42,11 @@ const ACTIONS: ActionDef[] = [
 
 function Home() {
   return (
-    <main className="mx-auto max-w-4xl px-4 py-10">
+    <main id="main" className="mx-auto max-w-4xl px-4 py-10">
       <header className="mb-10 flex items-center justify-between gap-4">
         <Logo />
         <div className="flex items-center gap-2">
+          <OfflineBadge className="hidden sm:inline-flex" />
           <Link
             to="/privacy"
             className="rounded-md px-2.5 py-1.5 text-sm text-ink-soft hover:text-ink"

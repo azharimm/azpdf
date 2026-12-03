@@ -33,7 +33,7 @@ export function PageGrid({ onPreview }: PageGridProps) {
       {pages.map((page, index) => {
         const ids = targetsFor(page);
         return (
-          <div
+          <li
             key={page.id}
             draggable
             onDragStart={(event) => {
@@ -66,7 +66,7 @@ export function PageGrid({ onPreview }: PageGridProps) {
               canMoveUp={index > 0}
               canMoveDown={index < pages.length - 1}
             />
-          </div>
+          </li>
         );
       })}
     </ul>

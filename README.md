@@ -18,11 +18,17 @@ Proyek masih tahap awal. Yang sudah ada:
 - **Phase 2 — Fitur Inti:** impor PDF sungguhan (PDF.js), thumbnail asli tiap
   halaman, pilih/putar/susun ulang/hapus, ekstrak rentang halaman, pratinjau,
   dan ekspor hasil via pdf-lib.
-- **Phase 3 — Gambar ke PDF (sedang berjalan):** JPEG/PNG → PDF, satu gambar
+- **Phase 3 — Gambar ke PDF:** JPEG/PNG → PDF, satu gambar
   satu halaman, opsi kertas A4/ikuti dimensi, orientasi, margin, tanpa crop,
   normalisasi orientasi EXIF, dan komposit transparansi ke putih.
+- **Phase 4 — Hardening + PWA/offline:** aplikasi bisa dipasang dan dibuka
+  offline (service worker + precache Workbox, indikator "Siap offline" yang
+  faktual), pembatalan impor/penyusunan/ekspor dengan penjaga hasil basi,
+  guard resource (LRU thumbnail + restart worker PDF.js), penegakan batas
+  perangkat, dan sapuan aksesibilitas (skip link, semantik daftar, penanda
+  pilihan non-warna, tanpa pelanggaran axe-core WCAG 2.1 A/AA).
 
-Phase 4 (hardening + PWA/offline) dan seterusnya menyusul.
+Phase 5 dan seterusnya menyusul.
 
 ## Stack
 
@@ -34,7 +40,10 @@ Phase 4 (hardening + PWA/offline) dan seterusnya menyusul.
 - **PDF.js** (`pdfjs-dist`) — render halaman impor & thumbnail, di Web Worker.
 - **pdf-lib** — validasi dokumen sumber dan penulisan PDF hasil ekspor.
 - **Font self-host** — Plus Jakarta Sans & JetBrains Mono (tanpa CDN).
-- Rencana selanjutnya: **PWA/offline** (Phase 4).
+- **PWA/offline** (`vite-plugin-pwa` + Workbox) — installable, precache aset
+  inti, pembaruan menunggu persetujuan pengguna.
+- **CSP ketat** disuntik saat build produksi (`default-src 'self'`) sebagai
+  jaminan tidak ada koneksi keluar.
 - Hosting rencana: **Cloudflare Workers Static Assets**.
 
 ## Menjalankan
@@ -58,10 +67,12 @@ bun run build             # build produksi ke dist/
 ```
 src/
   core/
-    pdf/       # pdfjs loader, inspect, thumbnail cache, export (pdf-lib)
+    pdf/       # pdfjs loader, inspect, cache thumbnail (LRU), export (pdf-lib)
     image/     # decode/EXIF, tata letak halaman, build PDF dari gambar
+    jobs/      # LatestJob: penjaga hasil basi untuk pekerjaan yang bisa dibatalkan
+    pwa/       # registrasi service worker & status offline/update
     state/     # model, reducer, store, riwayat undo/redo
-    limits.ts  # batas uji perangkat (provisional)
+    limits.ts  # deteksi profil + batas uji perangkat (provisional)
     workers/   # kontrak protokol Web Worker
     theme.ts
   features/

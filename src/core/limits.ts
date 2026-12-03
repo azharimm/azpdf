@@ -1,6 +1,9 @@
 /**
  * Pagar uji perangkat (PRD bagian 9). Angka ini PROVISIONAL — Phase 0
  * (kelayakan) menetapkan batas final dari pengukuran, bukan asumsi.
+ *
+ * Phase 4 memakai `detectDeviceProfile` untuk memilih profil dan menegakkan
+ * batas sebelum pekerjaan berat dijalankan (guard resource).
  */
 export const DEVICE_LIMITS = {
   desktop: { maxFiles: 20, maxPages: 200, maxTotalBytes: 100 * 1024 * 1024 },
@@ -38,6 +41,44 @@ export function checkLimits(
     violations.push({ kind: "bytes", limit: limit.maxTotalBytes, actual: input.totalBytes });
   }
   return violations;
+}
+
+/**
+ * Perkirakan profil perangkat dari sinyal yang tersedia. Konservatif: bila
+ * ragu, pilih profil mobile yang batasnya lebih kecil.
+ */
+export function detectDeviceProfile(): DeviceProfile {
+  if (typeof navigator === "undefined") return "desktop";
+
+  const deviceMemory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
+  if (typeof deviceMemory === "number" && deviceMemory > 0 && deviceMemory <= 4) {
+    return "mobile";
+  }
+
+  const cores = navigator.hardwareConcurrency ?? 8;
+  if (cores > 0 && cores <= 4) return "mobile";
+
+  const coarsePointer =
+    typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches;
+  const narrowViewport =
+    typeof window !== "undefined" && window.innerWidth > 0 && window.innerWidth < 768;
+  if (coarsePointer && narrowViewport) return "mobile";
+
+  return "desktop";
+}
+
+/** Pesan pelanggaran yang bisa ditampilkan langsung ke pengguna. */
+export function formatViolation(violation: LimitViolation): string {
+  switch (violation.kind) {
+    case "files":
+      return `Maksimum ${violation.limit} file (mencoba ${violation.actual}).`;
+    case "pages":
+      return `Maksimum ${violation.limit} halaman (mencoba ${violation.actual}).`;
+    case "bytes":
+      return `Ukuran total melebihi ${formatBytes(violation.limit)} (mencoba ${formatBytes(
+        violation.actual,
+      )}).`;
+  }
 }
 
 export function formatBytes(bytes: number): string {
