@@ -1,8 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect x="1" y="1" width="30" height="30" rx="7" fill="#dc2626"/>
-  <rect x="10" y="6" width="13" height="20" rx="2" fill="#ffffff"/>
-  <path d="M20 6l3 3h-3z" fill="#efece4"/>
-  <rect x="12.6" y="13" width="7.8" height="1.6" rx="0.8" fill="#dc2626"/>
-  <rect x="12.6" y="17" width="7.8" height="1.6" rx="0.8" fill="#dc2626"/>
-  <rect x="12.6" y="21" width="5" height="1.6" rx="0.8" fill="#dc2626"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="azpdf1-bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EF4444" />
+      <stop offset="100%" stop-color="#B91C1C" />
+    </linearGradient>
+    <linearGradient id="azpdf1-fold" x1="36" y1="12" x2="48" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEE2E2" />
+      <stop offset="100%" stop-color="#FCA5A5" />
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="url(#azpdf1-bg)" />
+  <rect x="4.75" y="4.75" width="54.5" height="54.5" rx="13.25" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="1.5" />
+  <path d="M16 16C16 13.7909 17.7909 12 20 12H36.5L48 23.5V48C48 50.2091 46.2091 52 44 52H20C17.7909 52 16 50.2091 16 48V16Z" fill="#FFFFFF" />
+  <path d="M36.5 12V20C36.5 21.933 38.067 23.5 40 23.5H48L36.5 12Z" fill="url(#azpdf1-fold)" />
+  <path d="M32 23L22.5 45H27.7L32 34.4V23Z" fill="#991B1B" />
+  <path d="M32 23L41.5 45H36.3L32 34.4V23Z" fill="#DC2626" />
+  <rect x="27.2" y="36.2" width="9.6" height="3.6" rx="1" fill="#DC2626" />
 </svg>
