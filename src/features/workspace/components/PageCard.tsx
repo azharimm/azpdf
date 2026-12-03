@@ -49,9 +49,10 @@ export function PageCard({
   const color = doc ? docColor(doc.colorIndex) : undefined;
   const thumbnail = usePageThumbnail(page, doc);
   const sideways = page.rotation === 90 || page.rotation === 270;
+  const padded = String(number).padStart(2, "0");
 
   return (
-    <li
+    <div
       className={`group relative flex flex-col rounded-lg border bg-card p-2 transition-colors ${
         selected ? "border-accent ring-1 ring-accent/40" : "border-line"
       }`}
@@ -60,9 +61,11 @@ export function PageCard({
         type="button"
         onClick={onToggle}
         aria-pressed={selected}
-        aria-label={`Halaman hasil ${number}, dari ${
+        aria-label={`Halaman ${padded}, dari ${
           doc ? `${doc.name} · hal ${page.sourcePageIndex + 1}` : "dokumen"
-        }. ${selected ? "Terpilih" : "Belum terpilih"}.`}
+        }${page.rotation !== 0 ? `, rotasi ${page.rotation}°` : ""}. ${
+          selected ? "Terpilih" : "Belum terpilih"
+        }.`}
         className="relative aspect-[1/1.414] w-full overflow-hidden rounded-md border border-line bg-rail"
       >
         <span
@@ -82,12 +85,26 @@ export function PageCard({
             <Placeholder />
           )}
         </span>
-        <span className="absolute left-1.5 top-1.5 rounded bg-ink/80 px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-white">
-          {String(number).padStart(2, "0")}
+        <span
+          aria-hidden="true"
+          className="absolute left-1.5 top-1.5 rounded bg-ink/80 px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-white"
+        >
+          {padded}
         </span>
         {page.rotation !== 0 ? (
-          <span className="absolute right-1.5 top-1.5 rounded bg-ink/80 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-white">
+          <span
+            aria-hidden="true"
+            className="absolute right-1.5 top-1.5 rounded bg-ink/80 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-white"
+          >
             {page.rotation}°
+          </span>
+        ) : null}
+        {selected ? (
+          <span
+            aria-hidden="true"
+            className="absolute bottom-1.5 right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-[11px] font-bold text-white"
+          >
+            ✓
           </span>
         ) : null}
       </button>
@@ -106,7 +123,7 @@ export function PageCard({
           aria-label={`Pindahkan halaman ${number} ke kiri`}
           className="h-7 w-7 rounded border border-line text-ink-soft hover:text-ink disabled:opacity-40"
         >
-          ←
+          <span aria-hidden="true">←</span>
         </button>
         <button
           type="button"
@@ -115,7 +132,7 @@ export function PageCard({
           aria-label={`Pindahkan halaman ${number} ke kanan`}
           className="h-7 w-7 rounded border border-line text-ink-soft hover:text-ink disabled:opacity-40"
         >
-          →
+          <span aria-hidden="true">→</span>
         </button>
         <button
           type="button"
@@ -123,7 +140,7 @@ export function PageCard({
           aria-label={`Putar halaman ${number} 90 derajat berlawanan jarum jam`}
           className="h-7 w-7 rounded border border-line text-ink-soft hover:text-ink"
         >
-          ⟲
+          <span aria-hidden="true">⟲</span>
         </button>
         <button
           type="button"
@@ -131,7 +148,7 @@ export function PageCard({
           aria-label={`Putar halaman ${number} 90 derajat searah jarum jam`}
           className="h-7 w-7 rounded border border-line text-ink-soft hover:text-ink"
         >
-          ⟳
+          <span aria-hidden="true">⟳</span>
         </button>
         <button
           type="button"
@@ -139,7 +156,7 @@ export function PageCard({
           aria-label={`Pratinjau halaman ${number}`}
           className="h-7 w-7 rounded border border-line text-ink-soft hover:text-ink"
         >
-          ⌕
+          <span aria-hidden="true">⌕</span>
         </button>
         <button
           type="button"
@@ -147,9 +164,9 @@ export function PageCard({
           aria-label={`Hapus halaman ${number} dari hasil`}
           className="ml-auto h-7 w-7 rounded border border-line text-danger hover:border-danger"
         >
-          ✕
+          <span aria-hidden="true">✕</span>
         </button>
       </div>
-    </li>
+    </div>
   );
 }

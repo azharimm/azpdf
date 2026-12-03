@@ -5,9 +5,11 @@ import { parseRange } from "../../extract/parseRange";
 
 interface WorkspaceToolbarProps {
   onAddFiles: (files: File[]) => void;
+  /** Reset workspace dari pemilik state (membatalkan impor + melepas cache). */
+  onReset: () => void;
 }
 
-export function WorkspaceToolbar({ onAddFiles }: WorkspaceToolbarProps) {
+export function WorkspaceToolbar({ onAddFiles, onReset }: WorkspaceToolbarProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const pages = useWorkspace((state) => state.pages);
   const selected = useWorkspace((state) => state.selected);
@@ -39,7 +41,7 @@ export function WorkspaceToolbar({ onAddFiles }: WorkspaceToolbarProps) {
     }
     setRangeText("");
     setRangeError(null);
-    dispatch({ type: "reset" });
+    onReset();
   };
 
   return (

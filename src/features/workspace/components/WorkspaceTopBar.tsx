@@ -2,7 +2,7 @@ import { dispatch, useWorkspace } from "../../../core/state/store";
 import { formatBytes } from "../../../core/limits";
 import { Button } from "../../../ui/Button";
 import { Logo } from "../../../ui/Logo";
-import { StatusBadge } from "../../../ui/StatusBadge";
+import { OfflineBadge } from "../../../ui/OfflineBadge";
 import { ThemeToggle } from "../../../ui/ThemeToggle";
 
 interface WorkspaceTopBarProps {
@@ -28,9 +28,7 @@ export function WorkspaceTopBar({ onExport }: WorkspaceTopBarProps) {
         </span>
 
         <div className="ml-auto flex flex-wrap items-center gap-2">
-          <StatusBadge tone="warn" glyph="◌" className="hidden sm:inline-flex">
-            Offline belum siap
-          </StatusBadge>
+          <OfflineBadge className="hidden sm:inline-flex" />
           <ThemeToggle />
 
           <div className="flex items-center gap-1 rounded-md border border-line bg-card p-0.5">
@@ -38,19 +36,19 @@ export function WorkspaceTopBar({ onExport }: WorkspaceTopBarProps) {
               type="button"
               onClick={() => dispatch({ type: "undo" })}
               disabled={past.length === 0}
-              aria-label={`Urungkan perubahan (${past.length} langkah)`}
+              aria-label={`Undo: urungkan perubahan (${past.length} langkah)`}
               className="h-7 rounded px-2 text-xs text-ink-soft hover:text-ink disabled:opacity-40"
             >
-              ↩ Undo
+              <span aria-hidden="true">↩</span> Undo
             </button>
             <button
               type="button"
               onClick={() => dispatch({ type: "redo" })}
               disabled={future.length === 0}
-              aria-label={`Ulangi perubahan (${future.length} langkah)`}
+              aria-label={`Redo: ulangi perubahan (${future.length} langkah)`}
               className="h-7 rounded px-2 text-xs text-ink-soft hover:text-ink disabled:opacity-40"
             >
-              Redo ↪
+              Redo <span aria-hidden="true">↪</span>
             </button>
           </div>
 

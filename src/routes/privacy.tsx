@@ -28,7 +28,7 @@ const POINTS: { title: string; body: string }[] = [
 
 function Privacy() {
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10">
+    <main id="main" className="mx-auto max-w-2xl px-4 py-10">
       <header className="mb-8 flex items-center justify-between gap-4">
         <Link to="/" aria-label="Kembali ke beranda AzPDF">
           <Logo />
