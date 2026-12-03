@@ -1,12 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
-import { createDummyState } from "../core/state/dummy";
-import { replaceWorkspace, useWorkspace, workspaceStore } from "../core/state/store";
+import { useMemo, useState } from "react";
+import { dispatch, useWorkspace, workspaceStore } from "../core/state/store";
+import { normalizeRotation } from "../core/state/workspace";
+import type { PageItem, SourceDoc } from "../core/state/types";
+import { inspectPdf, PdfInspectError } from "../core/pdf/inspect";
+import { ExportDialog } from "../features/export/ExportDialog";
 import { PageGrid } from "../features/workspace/components/PageGrid";
 import { PreviewModal } from "../features/workspace/components/PreviewModal";
 import { WorkspaceToolbar } from "../features/workspace/components/WorkspaceToolbar";
 import { WorkspaceTopBar } from "../features/workspace/components/WorkspaceTopBar";
-import { Modal } from "../ui/Modal";
 
 interface WorkspaceSearch {
   aksi?: string;
@@ -26,7 +28,18 @@ export const Route = createFileRoute("/workspace")({
   component: WorkspaceScreen,
 });
 
-let demoLoaded = false;
+interface ImportError {
+  name: string;
+  message: string;
+}
+
+function newId(prefix: string): string {
+  const uuid =
+    typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID()
+      : Math.random().toString(36).slice(2);
+  return `${prefix}-${uuid}`;
+}
 
 function WorkspaceScreen() {
   const { aksi } = Route.useSearch();
@@ -35,17 +48,51 @@ function WorkspaceScreen() {
   const selected = useWorkspace((state) => state.selected);
   const [previewId, setPreviewId] = useState<string | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
+  const [importErrors, setImportErrors] = useState<ImportError[]>([]);
 
-  useEffect(() => {
-    if (demoLoaded) return;
-    demoLoaded = true;
-    if (
-      workspaceStore.state.pages.length === 0 &&
-      workspaceStore.state.docs.length === 0
-    ) {
-      replaceWorkspace(createDummyState());
+  const handleAddFiles = async (files: File[]) => {
+    const addedDocs: SourceDoc[] = [];
+    const addedPages: PageItem[] = [];
+    const errors: ImportError[] = [];
+    const colorBase = workspaceStore.state.docs.length;
+
+    for (const file of files) {
+      try {
+        const bytes = await file.arrayBuffer();
+        const info = await inspectPdf(bytes);
+        const docId = newId("doc");
+        addedDocs.push({
+          id: docId,
+          name: file.name,
+          pageCount: info.pageCount,
+          sizeBytes: file.size,
+          colorIndex: colorBase + addedDocs.length,
+          bytes,
+        });
+        for (let index = 0; index < info.pageCount; index++) {
+          addedPages.push({
+            id: newId("page"),
+            sourceDocId: docId,
+            sourcePageIndex: index,
+            rotation: normalizeRotation(info.pageRotations[index] ?? 0),
+          });
+        }
+      } catch (error) {
+        errors.push({
+          name: file.name,
+          message:
+            error instanceof PdfInspectError
+              ? error.message
+              : "Gagal membaca file.",
+        });
+      }
     }
-  }, []);
+
+    if (addedDocs.length > 0) {
+      dispatch({ type: "add-docs", docs: addedDocs, pages: addedPages });
+    }
+    setImportErrors(errors);
+  };
 
   const previewIndex = useMemo(
     () => pages.findIndex((page) => page.id === previewId),
@@ -67,7 +114,32 @@ function WorkspaceScreen() {
           </p>
         ) : null}
 
-        <WorkspaceToolbar />
+        <WorkspaceToolbar onAddFiles={handleAddFiles} />
+
+        {importErrors.length > 0 ? (
+          <div
+            role="alert"
+            className="mt-3 rounded-md border border-danger/40 bg-card p-3 text-sm"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <ul className="space-y-1">
+                {importErrors.map((error) => (
+                  <li key={error.name} className="text-danger">
+                    <span className="font-medium">{error.name}</span> —{" "}
+                    {error.message}
+                  </li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                onClick={() => setImportErrors([])}
+                className="text-xs text-ink-soft hover:text-ink"
+              >
+                Tutup
+              </button>
+            </div>
+          </div>
+        ) : null}
 
         <p aria-live="polite" className="sr-only">
           {selected.length} halaman terpilih.
@@ -95,17 +167,12 @@ function WorkspaceScreen() {
         }}
       />
 
-      <Modal open={exportOpen} onClose={() => setExportOpen(false)} title="Ekspor PDF">
-        <p className="text-sm text-ink-soft">
-          Ekspor akan menulis salinan PDF baru (tanpa menimpa file sumber) dan
-          membedakan status <strong>“PDF siap; unduhan dimulai”</strong> dari{" "}
-          <strong>“Tersimpan”</strong>. Fitur ini diimplementasikan di Phase 2 —
-          saat ini workspace hanya berisi data contoh.
-        </p>
-        <p className="mt-3 font-mono text-xs tabular-nums text-ink-soft">
-          {pages.length} halaman siap diekspor
-        </p>
-      </Modal>
+      <ExportDialog
+        open={exportOpen}
+        onClose={() => setExportOpen(false)}
+        docs={docs}
+        pages={pages}
+      />
     </div>
   );
 }

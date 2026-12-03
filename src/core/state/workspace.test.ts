@@ -19,7 +19,16 @@ function makePages(count: number): PageItem[] {
 function readyState(count: number): WorkspaceState {
   const pages = makePages(count);
   return {
-    docs: [{ id: "doc-0", name: "a.pdf", pageCount: count, sizeBytes: 1, colorIndex: 0 }],
+    docs: [
+      {
+        id: "doc-0",
+        name: "a.pdf",
+        pageCount: count,
+        sizeBytes: 1,
+        colorIndex: 0,
+        bytes: new ArrayBuffer(0),
+      },
+    ],
     pages,
     selected: [],
     past: [],

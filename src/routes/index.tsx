@@ -106,9 +106,8 @@ function Home() {
       </section>
 
       <p className="mt-6 text-xs text-ink-soft">
-        Catatan Phase 1: workspace masih memakai data contoh; impor dan pemrosesan
-        PDF nyata menyusul di Phase 2. Angka batas di atas masih usulan sampai
-        Phase 0 membuktikannya.
+        Impor, penyusunan ulang, dan ekspor PDF berjalan sepenuhnya di browser.
+        Angka batas di atas masih usulan sampai Phase 0 membuktikannya.
       </p>
     </main>
   );
