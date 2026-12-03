@@ -1,0 +1,11 @@
+{
+  // Konfigurasi Cloudflare Workers Static Assets untuk AzPDF.
+  // Aset diambil dari hasil `bun run build` (dist/); rute tak dikenal
+  // dikembalikan ke index.html agar routing sisi klien bekerja.
+  "name": "azpdf",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}
