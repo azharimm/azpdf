@@ -1,5 +1,7 @@
 # AzPDF
 
+[![CI](https://github.com/azharimm/azpdf/actions/workflows/ci.yml/badge.svg)](https://github.com/azharimm/azpdf/actions/workflows/ci.yml)
+
 **Rapikan PDF, simpan hasilnya, tetap di perangkatmu.**
 
 AzPDF adalah aplikasi open source untuk mengolah PDF langsung di browser:
@@ -7,44 +9,24 @@ menggabungkan, mengekstrak, menyusun ulang, memutar, dan menghapus halaman,
 serta membuat PDF dari gambar. Dokumen diproses 100% di perangkat pengguna —
 tanpa akun, tanpa unggahan berkas.
 
-## Status
+## Fitur
 
-Dokumen acuan: `PRD_AzPDF.md` dan `AZPDF_UI_SPEC.md` (di luar repo ini).
-Proyek masih tahap awal. Yang sudah ada:
+- Gabung beberapa PDF menjadi satu dokumen.
+- Ambil/ekstrak halaman atau rentang (mis. `1-3, 5, 7-8`).
+- Atur: susun ulang (tombol atau drag), putar, dan hapus halaman, dengan undo/redo.
+- Gambar ke PDF: JPEG/PNG → PDF, satu gambar satu halaman, opsi kertas A4 /
+  ikuti dimensi, orientasi, margin, tanpa crop, normalisasi orientasi EXIF.
+- Pratinjau halaman dengan navigasi dan zoom.
+- Ekspor tanpa pernah menimpa berkas sumber.
+- Bisa dipasang dan dijalankan **offline** (PWA).
 
-- **Phase 1 — Fondasi UI & State:** kerangka aplikasi, token desain, store
-  workspace dengan undo/redo, kontrak protokol Web Worker, komponen dasar,
-  beranda + workspace + panduan privasi.
-- **Phase 2 — Fitur Inti:** impor PDF sungguhan (PDF.js), thumbnail asli tiap
-  halaman, pilih/putar/susun ulang/hapus, ekstrak rentang halaman, pratinjau,
-  dan ekspor hasil via pdf-lib.
-- **Phase 3 — Gambar ke PDF:** JPEG/PNG → PDF, satu gambar
-  satu halaman, opsi kertas A4/ikuti dimensi, orientasi, margin, tanpa crop,
-  normalisasi orientasi EXIF, dan komposit transparansi ke putih.
-- **Phase 4 — Hardening + PWA/offline:** aplikasi bisa dipasang dan dibuka
-  offline (service worker + precache Workbox, indikator "Siap offline" yang
-  faktual), pembatalan impor/penyusunan/ekspor dengan penjaga hasil basi,
-  guard resource (LRU thumbnail + restart worker PDF.js), penegakan batas
-  perangkat, dan sapuan aksesibilitas (skip link, semantik daftar, penanda
-  pilihan non-warna, tanpa pelanggaran axe-core WCAG 2.1 A/AA).
+Di luar cakupan versi ini: edit teks, OCR, kompresi, konversi Office, tanda
+tangan digital, akun, dan penyimpanan cloud.
 
-Phase 5 dan seterusnya menyusul.
+## Persyaratan
 
-## Stack
-
-- **Bun** — runtime & tooling.
-- **TanStack Router + Vite** — SPA React 19 + TypeScript. (TanStack Start
-  tidak dipakai karena tidak ada logika server.)
-- **Tailwind CSS v4** — token desain "Archival Desk & Crisp Cut".
-- **TanStack Store** — state workspace + riwayat undo/redo.
-- **PDF.js** (`pdfjs-dist`) — render halaman impor & thumbnail, di Web Worker.
-- **pdf-lib** — validasi dokumen sumber dan penulisan PDF hasil ekspor.
-- **Font self-host** — Plus Jakarta Sans & JetBrains Mono (tanpa CDN).
-- **PWA/offline** (`vite-plugin-pwa` + Workbox) — installable, precache aset
-  inti, pembaruan menunggu persetujuan pengguna.
-- **CSP ketat** disuntik saat build produksi (`default-src 'self'`) sebagai
-  jaminan tidak ada koneksi keluar.
-- Hosting rencana: **Cloudflare Workers Static Assets**.
+- **Bun** (lihat `packageManager` di `package.json`).
+- Browser modern — lihat [BROWSER_SUPPORT.md](./BROWSER_SUPPORT.md).
 
 ## Menjalankan
 
@@ -60,7 +42,32 @@ bun run generate-routes   # regenerasi src/routeTree.gen.ts
 bun run typecheck         # tsc --noEmit
 bun run test              # vitest
 bun run build             # build produksi ke dist/
+bun run preview           # coba hasil build
+bun run deploy            # deploy ke Cloudflare Workers (butuh login)
 ```
+
+## Self-Hosting & Deploy
+
+Hasil build hanya berkas statis. Panduan lengkap (Cloudflare Workers Static
+Assets, hosting statis lain, SPA fallback, header keamanan) ada di
+[SELF_HOSTING.md](./SELF_HOSTING.md). Deploy otomatis lewat
+`.github/workflows/deploy.yml` dengan dua *repository secret* Cloudflare.
+
+## Stack
+
+- **Bun** — runtime & tooling.
+- **TanStack Router + Vite** — SPA React 19 + TypeScript. (TanStack Start
+  tidak dipakai karena tidak ada logika server.)
+- **Tailwind CSS v4** — token desain "Archival Desk & Crisp Cut".
+- **TanStack Store** — state workspace + riwayat undo/redo.
+- **PDF.js** (`pdfjs-dist`) — render halaman impor & thumbnail, di Web Worker.
+- **pdf-lib** — validasi dokumen sumber dan penulisan PDF hasil ekspor.
+- **Font self-host** — Plus Jakarta Sans & JetBrains Mono (tanpa CDN).
+- **PWA/offline** (`vite-plugin-pwa` + Workbox) — installable, precache aset
+  inti, pembaruan menunggu persetujuan pengguna.
+- **CSP ketat** disuntikkan saat build produksi (`default-src 'self'`) sebagai
+  jaminan tidak ada koneksi keluar.
+- Hosting: **Cloudflare Workers Static Assets**.
 
 ## Struktur
 
@@ -85,11 +92,27 @@ src/
   routes/      # route TanStack Router (berkas)
 ```
 
-## Privasi
+## Privasi & Keamanan
 
 Tidak ada dokumen, gambar, atau nama file yang dikirim ke server. Isi dokumen
 hanya hidup selama sesi aplikasi dan tidak disimpan ke penyimpanan browser.
-AzPDF **bukan** alat sanitasi/redaction. Lihat halaman `/privacy` di aplikasi.
+AzPDF **bukan** alat sanitasi/redaction. Lihat halaman `/privacy` di aplikasi
+dan [SECURITY.md](./SECURITY.md) untuk kebijakan pelaporan kerentanan.
+
+## Status
+
+Phase 1–4 sudah selesai dan ter-merge; Phase 5 (rilis open source) adalah
+penambahan dokumen, CI deploy, dan kebijakan ini.
+
+Catatan kejujuran: **angka batas perangkat di `src/core/limits.ts` masih
+provisional** — Phase 0 (benchmark memori/perangkat) belum dijalankan, jadi
+batas final belum ditetapkan dari pengukuran. Dukungan browser juga sebagian
+berbasis versi minimum API, bukan uji coba semua browser (lihat
+[BROWSER_SUPPORT.md](./BROWSER_SUPPORT.md)).
+
+## Kontribusi
+
+Lihat [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## Lisensi
 
