@@ -12,11 +12,14 @@ tanpa akun, tanpa unggahan berkas.
 Dokumen acuan: `PRD_AzPDF.md` dan `AZPDF_UI_SPEC.md` (di luar repo ini).
 Proyek masih tahap awal. Yang sudah ada:
 
-- **Phase 1 — Fondasi UI & State (sedang berjalan):** kerangka aplikasi,
-  token desain, store workspace dengan undo/redo, kontrak protokol Web Worker,
-  komponen dasar, beranda + workspace + panduan privasi.
-- Impor dan pemrosesan PDF sungguhan menyusul di Phase 2. Workspace saat ini
-  memakai data contoh.
+- **Phase 1 — Fondasi UI & State:** kerangka aplikasi, token desain, store
+  workspace dengan undo/redo, kontrak protokol Web Worker, komponen dasar,
+  beranda + workspace + panduan privasi.
+- **Phase 2 — Fitur Inti (sedang berjalan):** impor PDF sungguhan (PDF.js),
+  thumbnail asli tiap halaman, pilih/putar/susun ulang/hapus, ekstrak rentang
+  halaman, pratinjau, dan ekspor hasil via pdf-lib.
+
+Phase 3 (PWA/offline) dan seterusnya menyusul.
 
 ## Stack
 
@@ -25,8 +28,10 @@ Proyek masih tahap awal. Yang sudah ada:
   tidak dipakai karena tidak ada logika server.)
 - **Tailwind CSS v4** — token desain "Archival Desk & Crisp Cut".
 - **TanStack Store** — state workspace + riwayat undo/redo.
+- **PDF.js** (`pdfjs-dist`) — render halaman impor & thumbnail, di Web Worker.
+- **pdf-lib** — validasi dokumen sumber dan penulisan PDF hasil ekspor.
 - **Font self-host** — Plus Jakarta Sans & JetBrains Mono (tanpa CDN).
-- Rencana: **PDF.js** (render), **pdf-lib** (manipulasi), Web Worker, PWA.
+- Rencana selanjutnya: **PWA/offline**, impor gambar ke PDF.
 - Hosting rencana: **Cloudflare Workers Static Assets**.
 
 ## Menjalankan
@@ -49,8 +54,16 @@ bun run build             # build produksi ke dist/
 
 ```
 src/
-  core/        # state, limits, worker protocol, theme
-  features/    # fitur per domain (workspace, dst.)
+  core/
+    pdf/       # pdfjs loader, inspect, thumbnail cache, export (pdf-lib)
+    state/     # model, reducer, store, riwayat undo/redo
+    limits.ts  # batas uji perangkat (provisional)
+    workers/   # kontrak protokol Web Worker
+    theme.ts
+  features/
+    workspace/ # grid halaman, kartu, toolbar, pratinjau
+    extract/   # parser rentang halaman
+    export/    # dialog ekspor
   ui/          # komponen presentasional
   a11y/        # util aksesibilitas
   routes/      # route TanStack Router (berkas)

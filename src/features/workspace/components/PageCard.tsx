@@ -1,5 +1,6 @@
 import type { PageItem, SourceDoc } from "../../../core/state/types";
 import { Chip, docColor } from "../../../ui/Chip";
+import { usePageThumbnail } from "../usePageThumbnail";
 
 interface PageCardProps {
   page: PageItem;
@@ -16,21 +17,16 @@ interface PageCardProps {
   canMoveDown: boolean;
 }
 
-function PagePlaceholder({ rotation }: { rotation: number }) {
+function Placeholder() {
   return (
-    <div className="absolute inset-0 flex items-center justify-center overflow-hidden">
-      <div
-        className="h-[86%] w-[72%] rounded-sm border border-line bg-white shadow-sm"
-        style={{ transform: `rotate(${rotation}deg)` }}
-      >
-        <div className="space-y-1.5 p-2">
+    <div className="flex h-full w-full items-center justify-center">
+      <div className="h-[86%] w-[72%] rounded-sm border border-line bg-white p-2 shadow-sm">
+        <div className="space-y-1.5">
           <div className="h-1.5 w-1/2 rounded bg-neutral-300" />
           <div className="h-1 w-full rounded bg-neutral-200" />
           <div className="h-1 w-full rounded bg-neutral-200" />
-          <div className="h-1 w-4/5 rounded bg-neutral-200" />
           <div className="mt-2 h-10 w-full rounded bg-neutral-100" />
-          <div className="h-1 w-full rounded bg-neutral-200" />
-          <div className="h-1 w-3/5 rounded bg-neutral-200" />
+          <div className="h-1 w-4/5 rounded bg-neutral-200" />
         </div>
       </div>
     </div>
@@ -51,7 +47,8 @@ export function PageCard({
   canMoveDown,
 }: PageCardProps) {
   const color = doc ? docColor(doc.colorIndex) : undefined;
-  const label = doc ? `${doc.name} · hal ${page.sourcePageIndex + 1}` : "dokumen";
+  const thumbnail = usePageThumbnail(page, doc);
+  const sideways = page.rotation === 90 || page.rotation === 270;
 
   return (
     <li
@@ -63,10 +60,28 @@ export function PageCard({
         type="button"
         onClick={onToggle}
         aria-pressed={selected}
-        aria-label={`Halaman hasil ${number}, dari ${label}. ${selected ? "Terpilih" : "Belum terpilih"}.`}
+        aria-label={`Halaman hasil ${number}, dari ${
+          doc ? `${doc.name} · hal ${page.sourcePageIndex + 1}` : "dokumen"
+        }. ${selected ? "Terpilih" : "Belum terpilih"}.`}
         className="relative aspect-[1/1.414] w-full overflow-hidden rounded-md border border-line bg-rail"
       >
-        <PagePlaceholder rotation={page.rotation} />
+        <span
+          className="absolute inset-0 flex items-center justify-center"
+          style={{
+            transform: `rotate(${page.rotation}deg) scale(${sideways ? 0.72 : 1})`,
+          }}
+        >
+          {thumbnail ? (
+            <img
+              src={thumbnail}
+              alt=""
+              className="max-h-full max-w-full object-contain"
+              draggable={false}
+            />
+          ) : (
+            <Placeholder />
+          )}
+        </span>
         <span className="absolute left-1.5 top-1.5 rounded bg-ink/80 px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-white">
           {String(number).padStart(2, "0")}
         </span>

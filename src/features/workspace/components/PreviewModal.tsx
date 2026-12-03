@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { PageItem, SourceDoc } from "../../../core/state/types";
 import { Button } from "../../../ui/Button";
 import { Modal } from "../../../ui/Modal";
+import { usePageThumbnail } from "../usePageThumbnail";
 
 const ZOOMS = [0.75, 1, 1.5] as const;
 
@@ -27,11 +28,17 @@ export function PreviewModal({
   onNext,
 }: PreviewModalProps) {
   const [zoom, setZoom] = useState(1);
+  const thumbnail = usePageThumbnail(page ?? EMPTY_PAGE, doc);
 
   if (!page) return null;
 
   return (
-    <Modal open={open} onClose={onClose} title={`Pratinjau halaman ${number} dari ${total}`} width="lg">
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={`Pratinjau halaman ${number} dari ${total}`}
+      width="lg"
+    >
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <Button size="sm" variant="secondary" onClick={onPrev} disabled={number <= 1}>
           ← Sebelumnya
@@ -57,20 +64,36 @@ export function PreviewModal({
       </div>
 
       <div className="flex max-h-[60vh] justify-center overflow-auto rounded-md border border-line bg-rail p-4">
-        <div
-          className="aspect-[1/1.414] rounded-sm border border-line bg-white shadow-md transition-transform"
-          style={{ width: 320, transform: `scale(${zoom}) rotate(${page.rotation}deg)` }}
-        >
-          <div className="space-y-2 p-4">
-            <div className="h-3 w-1/2 rounded bg-neutral-300" />
-            <div className="h-2 w-full rounded bg-neutral-200" />
-            <div className="h-2 w-full rounded bg-neutral-200" />
-            <div className="h-24 w-full rounded bg-neutral-100" />
-            <div className="h-2 w-full rounded bg-neutral-200" />
-            <div className="h-2 w-3/4 rounded bg-neutral-200" />
+        <div className="origin-center transition-transform" style={{ transform: `scale(${zoom})` }}>
+          <div
+            className="flex items-center justify-center overflow-hidden rounded-sm border border-line bg-white shadow-md"
+            style={{
+              width: 320,
+              aspectRatio: "1 / 1.414",
+              transform: `rotate(${page.rotation}deg) scale(${
+                page.rotation === 90 || page.rotation === 270 ? 0.72 : 1
+              })`,
+            }}
+          >
+            {thumbnail ? (
+              <img
+                src={thumbnail}
+                alt={`Pratinjau ${doc?.name ?? "dokumen"} halaman ${page.sourcePageIndex + 1}`}
+                className="max-h-full max-w-full object-contain"
+              />
+            ) : (
+              <span className="text-xs text-ink-soft">Memuat pratinjau…</span>
+            )}
           </div>
         </div>
       </div>
     </Modal>
   );
 }
+
+const EMPTY_PAGE: PageItem = {
+  id: "__none__",
+  sourceDocId: "__none__",
+  sourcePageIndex: 0,
+  rotation: 0,
+};

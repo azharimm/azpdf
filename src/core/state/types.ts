@@ -1,5 +1,5 @@
 /**
- * Model data workspace AzPDF (Phase 1).
+ * Model data workspace AzPDF.
  *
  * Prinsip (lihat DEV_PLAN bagian 5):
  * - `pages` adalah sumber kebenaran tunggal untuk urutan output. Preview dan
@@ -22,6 +22,11 @@ export interface SourceDoc {
   sizeBytes: number;
   /** Indeks warna chip asal dokumen (F04/F02). */
   colorIndex: number;
+  /**
+   * Byte asli file. Dipakai untuk render thumbnail dan ekspor. Tidak pernah
+   * ditulis ulang (file sumber tidak ditimpa) dan tidak dikirim ke mana pun.
+   */
+  bytes: ArrayBuffer;
 }
 
 export interface PageItem {

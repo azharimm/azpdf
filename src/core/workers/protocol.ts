@@ -1,8 +1,10 @@
 import type { PageItem } from "../state/types";
 
 /**
- * Kontrak pesan Web Worker (Phase 1 — definisi saja, belum ada implementasi
- * worker). Setiap job membawa `job: JobId`; orchestrator menyimpan peta
+ * Kontrak pesan Web Worker (disiapkan, belum diaktifkan). Phase 2 merender
+ * thumbnail lewat worker internal PDF.js dengan orkestrasi di utas utama;
+ * kontrak ini disiapkan untuk memindahkan impor/ekspor ke worker khusus nanti.
+ * Setiap job membawa `job: JobId`; orchestrator menyimpan peta
  * JobId -> controller dan mengabaikan hasil yang sudah kedaluwarsa setelah
  * pembatalan (F14).
  */

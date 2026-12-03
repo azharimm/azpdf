@@ -23,6 +23,8 @@
     "@tanstack/react-router-devtools": "1.167.4",
     "@tanstack/react-store": "^0.11.4",
     "@tanstack/store": "^0.11.3",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "tailwindcss": "^4.1.18"
