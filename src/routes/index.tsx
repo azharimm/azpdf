@@ -23,33 +23,11 @@ import { LanguageSwitch } from "../ui/LanguageSwitch";
 import { OfflineBadge } from "../ui/OfflineBadge";
 import { StickyNav } from "../ui/StickyNav";
 import { ThemeToggle } from "../ui/ThemeToggle";
+import { useRevealOnScroll } from "../ui/useRevealOnScroll";
 import { HeroDemo } from "../features/landing/HeroDemo";
 import { photoSvg } from "../features/landing/art";
 
 export const Route = createFileRoute("/")({ component: Home });
-
-/** Tampilkan `.rv` saat masuk viewport (paritas `AZ.reveal`); langsung bila gerak dikurangi. */
-function useRevealOnScroll() {
-  useEffect(() => {
-    const els = Array.from(document.querySelectorAll<HTMLElement>(".rv:not(.in)"));
-    if (prefersReducedMotion() || !("IntersectionObserver" in window)) {
-      els.forEach((el) => el.classList.add("in"));
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((en) => {
-          if (!en.isIntersecting) return;
-          en.target.classList.add("in");
-          io.unobserve(en.target);
-        });
-      },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
-}
 
 /** Pisahkan teks menjadi kata ber-`--i` untuk animasi masuk judul (tetap <em>). */
 function Words({ text, offset = 0 }: { text: string; offset?: number }) {

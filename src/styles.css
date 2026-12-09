@@ -1914,12 +1914,12 @@ body {
     border: 1.5px dashed color-mix(in srgb, var(--az-accent) 40%, transparent);
     animation: az-spin 18s linear infinite;
   }
-  .r1 {
+  .dv-ring.r1 {
     width: 130px;
     height: 130px;
     margin: -65px 0 0 -65px;
   }
-  .r2 {
+  .dv-ring.r2 {
     width: 190px;
     height: 190px;
     margin: -95px 0 0 -95px;
@@ -2407,7 +2407,8 @@ body {
     transform 0.8s var(--az-ease);
   transition-delay: var(--d, 0s);
 }
-.rv.in {
+.rv.in,
+.rm .rv {
   opacity: 1;
   transform: none;
 }
@@ -4021,6 +4022,207 @@ body {
 @keyframes ws-conf {
   to {
     transform: translate(var(--cx), var(--cy)) rotate(var(--cr));
+    opacity: 0;
+  }
+}
+
+/*
+ * ===== privacy page (Fase 6) =====
+ * Port dari `privacy.css` paket desain. Semua selektor di-scope ke `.pv`
+ * (dan `.pv-tl` alih-alih `.tl` agar tidak bentrok dengan `.theme .tl`).
+ */
+@layer components {
+  .nav-in.narrow {
+    max-width: 860px;
+  }
+  .pv-page {
+    overflow-x: hidden;
+  }
+  .pv {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 30px 24px 90px;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .pv-hero {
+    text-align: center;
+    padding: 30px 0 40px;
+    position: relative;
+  }
+  .pv-hero::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -40px;
+    width: 520px;
+    height: 320px;
+    margin-left: -260px;
+    background: radial-gradient(
+      ellipse,
+      color-mix(in srgb, var(--az-accent) 16%, transparent),
+      transparent 65%
+    );
+    z-index: -1;
+    pointer-events: none;
+  }
+  .pv-badge {
+    position: relative;
+    width: 76px;
+    height: 76px;
+    margin: 0 auto 22px;
+    border-radius: 24px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(180deg, var(--az-accent-3), var(--az-accent-2));
+    color: #fff;
+    box-shadow: 0 16px 34px -12px color-mix(in srgb, var(--az-accent) 80%, transparent);
+  }
+  .pv-badge .ic {
+    width: 36px;
+    height: 36px;
+  }
+  .pv-badge .pv-ring {
+    position: absolute;
+    inset: -10px;
+    border-radius: 30px;
+    border: 1.5px solid color-mix(in srgb, var(--az-accent) 35%, transparent);
+    animation: pv-ring 2.8s var(--az-ease) infinite;
+  }
+  .pv-badge .pv-r2 {
+    animation-delay: 1.4s;
+  }
+  .pv-hero h1 {
+    margin: 0 0 12px;
+    font-size: clamp(32px, 5vw, 48px);
+    letter-spacing: -0.035em;
+    font-weight: 800;
+  }
+  .pv-hero p {
+    margin: 0 auto;
+    max-width: 520px;
+    font-size: 17px;
+    color: var(--az-ink-soft);
+    line-height: 1.6;
+  }
+  .pv .pv-tl {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    position: relative;
+    display: grid;
+    gap: 14px;
+  }
+  .pv .pv-tl::before {
+    content: "";
+    position: absolute;
+    left: 27px;
+    top: 20px;
+    bottom: 20px;
+    width: 2px;
+    background: linear-gradient(
+      var(--az-accent),
+      color-mix(in srgb, var(--az-accent) 10%, var(--az-line))
+    );
+  }
+  .pv .tli {
+    position: relative;
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+  }
+  .pv .tli-ic {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    width: 56px;
+    height: 56px;
+    border-radius: 18px;
+    display: grid;
+    place-items: center;
+    background: var(--az-card);
+    border: 1px solid var(--az-line);
+    color: var(--az-accent);
+    box-shadow: var(--az-shadow-sm);
+    transition: transform 0.4s var(--az-spring);
+  }
+  .pv .tli-ic .ic {
+    width: 24px;
+    height: 24px;
+  }
+  .pv .tli.warn .tli-ic {
+    color: var(--az-warn);
+  }
+  .pv .tli-c {
+    flex: 1;
+    padding: 18px 20px;
+    border-radius: 18px;
+    border: 1px solid var(--az-line);
+    background: var(--az-card);
+    box-shadow: var(--az-shadow-sm);
+    transition:
+      transform 0.35s var(--az-ease),
+      box-shadow 0.35s,
+      border-color 0.3s;
+  }
+  .pv .tli:hover .tli-c {
+    transform: translateX(4px);
+    box-shadow: var(--az-shadow);
+    border-color: color-mix(in srgb, var(--az-accent) 30%, var(--az-line));
+  }
+  .pv .tli:hover .tli-ic {
+    transform: scale(1.08) rotate(-6deg);
+  }
+  .pv .tli-t {
+    margin: 0 0 4px;
+    font-weight: 700;
+    font-size: 16.5px;
+    line-height: 1.5;
+  }
+  .pv .tli-d {
+    margin: 0;
+    color: var(--az-ink-soft);
+    line-height: 1.6;
+  }
+  .pv .states {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+
+  @media (max-width: 640px) {
+    .pv {
+      padding: 16px 16px 60px;
+    }
+    .pv .pv-tl::before {
+      left: 21px;
+    }
+    .pv .tli {
+      gap: 12px;
+    }
+    .pv .tli-ic {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+    }
+    .pv .tli-ic .ic {
+      width: 20px;
+      height: 20px;
+    }
+    .pv .tli-c {
+      padding: 14px 16px;
+    }
+  }
+}
+
+@keyframes pv-ring {
+  from {
+    transform: scale(0.85);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.35);
     opacity: 0;
   }
 }
