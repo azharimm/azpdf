@@ -60,9 +60,11 @@ export function WorkspaceTopBar({ onExport }: WorkspaceTopBarProps) {
             >
               <Undo2 aria-hidden="true" />
               <span>Undo</span>
-              <b className={`mono ucount ${canUndo ? "on" : ""}`}>
-                {canUndo ? past.length : ""}
-              </b>
+              <b
+                className={`mono ucount ${canUndo ? "on" : ""}`}
+                data-count={canUndo ? past.length : undefined}
+                aria-hidden="true"
+              />
             </button>
             <button
               type="button"
@@ -83,6 +85,7 @@ export function WorkspaceTopBar({ onExport }: WorkspaceTopBarProps) {
             icon={<FileDown size={15} />}
             onClick={onExport}
             disabled={pages.length === 0}
+            aria-label={t("ws.export")}
           >
             <span className="lbl">{t("ws.export")}</span>
           </Button>

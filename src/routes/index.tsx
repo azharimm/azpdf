@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { DEVICE_LIMITS, formatBytes } from "../core/limits";
 import { useLocale, type MessageKey } from "../core/i18n";
+import { prefersReducedMotion } from "../core/motion";
 import { Logo } from "../ui/Logo";
 import { LanguageSwitch } from "../ui/LanguageSwitch";
 import { OfflineBadge } from "../ui/OfflineBadge";
@@ -27,19 +28,11 @@ import { photoSvg } from "../features/landing/art";
 
 export const Route = createFileRoute("/")({ component: Home });
 
-function prefersReduced(): boolean {
-  if (typeof document === "undefined") return false;
-  return (
-    document.documentElement.classList.contains("rm") ||
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
-}
-
 /** Tampilkan `.rv` saat masuk viewport (paritas `AZ.reveal`); langsung bila gerak dikurangi. */
 function useRevealOnScroll() {
   useEffect(() => {
     const els = Array.from(document.querySelectorAll<HTMLElement>(".rv:not(.in)"));
-    if (prefersReduced() || !("IntersectionObserver" in window)) {
+    if (prefersReducedMotion() || !("IntersectionObserver" in window)) {
       els.forEach((el) => el.classList.add("in"));
       return;
     }
@@ -80,7 +73,7 @@ function CountUp({ to, decimals = 0 }: { to: number; decimals?: number }) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (prefersReduced()) {
+    if (prefersReducedMotion()) {
       setValue(to);
       return;
     }
@@ -137,13 +130,6 @@ const pushSpotlight = (e: PointerEvent<HTMLAnchorElement>) => {
 function Home() {
   const { t } = useLocale();
   useRevealOnScroll();
-
-  // `?rm=1` menambahkan .rm ke <html>, sama seperti halaman statis paket desain.
-  useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("rm") === "1") {
-      document.documentElement.classList.add("rm");
-    }
-  }, []);
 
   const h1a = t("landing.hero.h1a");
   const h1b = t("landing.hero.h1b");

@@ -2,7 +2,7 @@ import { ArrowLeft, ArrowRight, Check, RotateCcw, RotateCw, X, ZoomIn } from "lu
 import type { PageItem, SourceDoc } from "../../../core/state/types";
 import { useLocale } from "../../../core/i18n";
 import { Chip, docColor } from "../../../ui/Chip";
-import { usePageThumbnail } from "../usePageThumbnail";
+import { PageThumb } from "./PageThumb";
 
 export interface PageCardProps {
   page: PageItem;
@@ -17,17 +17,6 @@ export interface PageCardProps {
   onDelete: () => void;
   canMoveUp: boolean;
   canMoveDown: boolean;
-}
-
-function PagePlaceholder() {
-  return (
-    <span className="dz-page-ph" aria-hidden="true">
-      <span className="l l1" />
-      <span className="l l2" />
-      <span className="l l3" />
-      <span className="b" />
-    </span>
-  );
 }
 
 /**
@@ -50,7 +39,6 @@ export function PageCard({
 }: PageCardProps) {
   const { t } = useLocale();
   const color = doc ? docColor(doc.colorIndex) : undefined;
-  const thumbnail = usePageThumbnail(page, doc);
   const sideways = page.rotation === 90 || page.rotation === 270;
   const padded = String(number).padStart(2, "0");
 
@@ -74,14 +62,10 @@ export function PageCard({
           className="pc-pg"
           style={{ transform: `rotate(${page.rotation}deg) scale(${sideways ? 0.72 : 1})` }}
         >
-          {thumbnail ? (
-            <img src={thumbnail} alt="" draggable={false} />
-          ) : (
-            <PagePlaceholder />
-          )}
+          <PageThumb page={page} doc={doc} />
         </span>
-        <span className="pnum mono">{padded}</span>
-        <span className="prot mono">{`${page.rotation}°`}</span>
+        <span className="pnum mono" data-v={padded} aria-hidden="true" />
+        <span className="prot mono" data-v={`${page.rotation}°`} aria-hidden="true" />
         <span className="pselring" aria-hidden="true" />
         <span className="ptick" aria-hidden="true">
           <Check size={14} strokeWidth={3} />

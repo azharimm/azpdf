@@ -7,6 +7,7 @@ import {
   Image as ImageIcon,
   LoaderCircle,
   Scissors,
+  Trash2,
   TriangleAlert,
 } from "lucide-react";
 import { dispatch, useWorkspace, workspaceStore } from "../core/state/store";
@@ -23,14 +24,18 @@ import { JobCancelledError, LatestJob, throwIfCancelled } from "../core/jobs/lat
 import { useLocale, type MessageKey } from "../core/i18n";
 import { ExportDialog } from "../features/export/ExportDialog";
 import { ImageProject } from "../features/images/ImageProject";
+import { DragoverOverlay } from "../features/workspace/components/DragoverOverlay";
 import { PageGrid } from "../features/workspace/components/PageGrid";
 import { PreviewModal } from "../features/workspace/components/PreviewModal";
+import { ResetConfirmModal } from "../features/workspace/components/ResetConfirmModal";
+import { SelectionBar } from "../features/workspace/components/SelectionBar";
 import { WorkspaceToolbar } from "../features/workspace/components/WorkspaceToolbar";
 import { WorkspaceTopBar } from "../features/workspace/components/WorkspaceTopBar";
 import { Button } from "../ui/Button";
 import { Progress } from "../ui/Progress";
 import { Segmented } from "../ui/Segmented";
 import { ThemeToggle } from "../ui/ThemeToggle";
+import { useToast } from "../ui/Toaster";
 
 interface WorkspaceSearch {
   aksi?: string;
@@ -67,11 +72,14 @@ function newId(prefix: string): string {
 function WorkspaceScreen() {
   const { aksi } = Route.useSearch();
   const { t } = useLocale();
+  const toast = useToast();
   const pages = useWorkspace((state) => state.pages);
   const docs = useWorkspace((state) => state.docs);
   const selected = useWorkspace((state) => state.selected);
   const [mode, setMode] = useState<ProjectMode>(aksi === "gambar" ? "images" : "pdf");
   const [previewId, setPreviewId] = useState<string | null>(null);
+  const [resetOpen, setResetOpen] = useState(false);
+  const [windowFileOver, setWindowFileOver] = useState(false);
   const [pdfExportOpen, setPdfExportOpen] = useState(false);
   const [imageExport, setImageExport] = useState<{
     docs: SourceDoc[];
@@ -80,6 +88,7 @@ function WorkspaceScreen() {
   const [importErrors, setImportErrors] = useState<ImportError[]>([]);
   const [importing, setImporting] = useState(false);
   const importJob = useRef(new LatestJob());
+  const dragDepth = useRef(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
   // Batalkan impor berjalan saat layar dilepas.
@@ -161,6 +170,9 @@ function WorkspaceScreen() {
       if (!completed) return;
       if (addedDocs.length > 0) {
         dispatch({ type: "add-docs", docs: addedDocs, pages: addedPages });
+        toast(t("ws.toast.added", { n: addedPages.length }), {
+          icon: <FilePlus size={18} />,
+        });
       }
       setImportErrors(errors);
     } finally {
@@ -173,10 +185,21 @@ function WorkspaceScreen() {
     setImporting(false);
   };
 
+  const deletePages = (ids: string[]) => {
+    if (ids.length === 0) return;
+    dispatch({ type: "delete", ids });
+    toast(t("ws.toast.deleted", { n: ids.length }), {
+      icon: <Trash2 size={18} />,
+      action: t("common.undo"),
+      onAction: () => dispatch({ type: "undo" }),
+    });
+  };
+
   const resetWorkspace = () => {
     importJob.current.cancel();
     clearThumbnails();
     setPreviewId(null);
+    setResetOpen(false);
     setImportErrors([]);
     dispatch({ type: "reset" });
   };
@@ -187,16 +210,84 @@ function WorkspaceScreen() {
     () => pages.findIndex((page) => page.id === previewId),
     [pages, previewId],
   );
-  const previewPage = previewIndex >= 0 ? pages[previewIndex] : null;
-  const previewDoc = previewPage
-    ? docs.find((doc) => doc.id === previewPage.sourceDocId)
-    : undefined;
 
   const exportTarget = imageExport ?? (pdfExportOpen ? { docs, pages } : null);
   const closeExport = () => {
     setPdfExportOpen(false);
     setImageExport(null);
   };
+
+  const hasOpenModal = previewIndex >= 0 || exportTarget !== null || resetOpen;
+
+  // Seret-lepas berkas di seluruh jendela untuk mode PDF.
+  useEffect(() => {
+    if (mode !== "pdf") {
+      dragDepth.current = 0;
+      setWindowFileOver(false);
+      return;
+    }
+    const isFileEvent = (event: DragEvent) =>
+      Array.from(event.dataTransfer?.types ?? []).includes("Files");
+
+    const onDragEnter = (event: DragEvent) => {
+      if (!isFileEvent(event) || hasOpenModal) return;
+      event.preventDefault();
+      dragDepth.current += 1;
+      setWindowFileOver(true);
+    };
+    const onDragOver = (event: DragEvent) => {
+      if (!isFileEvent(event) || hasOpenModal) return;
+      event.preventDefault();
+    };
+    const onDragLeave = (event: DragEvent) => {
+      if (!isFileEvent(event)) return;
+      dragDepth.current = Math.max(0, dragDepth.current - 1);
+      if (dragDepth.current === 0) setWindowFileOver(false);
+    };
+    const onDrop = (event: DragEvent) => {
+      if (!isFileEvent(event)) return;
+      event.preventDefault();
+      dragDepth.current = 0;
+      setWindowFileOver(false);
+      if (hasOpenModal) return;
+      const files = Array.from(event.dataTransfer?.files ?? []);
+      if (files.length > 0) void handleAddFiles(files);
+    };
+    const onBlur = () => {
+      dragDepth.current = 0;
+      setWindowFileOver(false);
+    };
+
+    window.addEventListener("dragenter", onDragEnter);
+    window.addEventListener("dragover", onDragOver);
+    window.addEventListener("dragleave", onDragLeave);
+    window.addEventListener("drop", onDrop);
+    window.addEventListener("blur", onBlur);
+    return () => {
+      window.removeEventListener("dragenter", onDragEnter);
+      window.removeEventListener("dragover", onDragOver);
+      window.removeEventListener("dragleave", onDragLeave);
+      window.removeEventListener("drop", onDrop);
+      window.removeEventListener("blur", onBlur);
+    };
+  }, [mode, hasOpenModal]);
+
+  // Pintasan keyboard Cmd/Ctrl+Z (Undo) & Cmd/Ctrl+Shift+Z (Redo).
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (mode !== "pdf" || hasOpenModal) return;
+      const target = event.target as HTMLElement | null;
+      if (target && target.matches("input, textarea, select, [contenteditable='true']")) {
+        return;
+      }
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "z") {
+        event.preventDefault();
+        dispatch({ type: event.shiftKey ? "redo" : "undo" });
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [mode, hasOpenModal]);
 
   const hint = aksi ? HINTS[aksi] : undefined;
 
@@ -218,22 +309,23 @@ function WorkspaceScreen() {
       />
 
       <div className="wwrap">
-        <div className="wmode">
-          <Segmented<ProjectMode>
-            ariaLabel={t("ws.tabs.aria")}
-            value={mode}
-            onChange={setMode}
-            options={[
-              { value: "pdf", label: t("ws.tab.pdf"), icon: <FileText size={15} /> },
-              { value: "images", label: t("ws.tab.image"), icon: <ImageIcon size={15} /> },
-            ]}
-          />
-          <span className="show-md">
-            <ThemeToggle />
-          </span>
-        </div>
-
         <main id="main">
+          <h1 className="sr-only">{t("ws.srTitle")}</h1>
+          <div className="wmode">
+            <Segmented<ProjectMode>
+              ariaLabel={t("ws.tabs.aria")}
+              value={mode}
+              onChange={setMode}
+              options={[
+                { value: "pdf", label: t("ws.tab.pdf"), icon: <FileText size={15} /> },
+                { value: "images", label: t("ws.tab.image"), icon: <ImageIcon size={15} /> },
+              ]}
+            />
+            <span className="show-md">
+              <ThemeToggle />
+            </span>
+          </div>
+
           {mode === "pdf" ? (
             <section className="panel">
               {hint ? (
@@ -243,7 +335,13 @@ function WorkspaceScreen() {
                 </p>
               ) : null}
 
-              <WorkspaceToolbar onPick={openPicker} onReset={resetWorkspace} />
+              <WorkspaceToolbar
+                onPick={openPicker}
+                onRequestReset={() => {
+                  if (pages.length > 0) setResetOpen(true);
+                }}
+                onDelete={deletePages}
+              />
 
               {importing ? (
                 <div className="importing">
@@ -286,6 +384,20 @@ function WorkspaceScreen() {
                 onPreview={(page) => setPreviewId(page.id)}
                 onFiles={handleAddFiles}
                 onPick={openPicker}
+                onDelete={deletePages}
+                externalFileOver={windowFileOver && pages.length === 0}
+                onClearExternalDrag={() => {
+                  dragDepth.current = 0;
+                  setWindowFileOver(false);
+                }}
+              />
+              <SelectionBar
+                count={selected.length}
+                visible={selected.length > 0 && mode === "pdf"}
+                onRotateLeft={() => dispatch({ type: "rotate", ids: selected, deg: -90 })}
+                onRotateRight={() => dispatch({ type: "rotate", ids: selected, deg: 90 })}
+                onDelete={() => deletePages(selected)}
+                onClear={() => dispatch({ type: "clear-selection" })}
               />
             </section>
           ) : (
@@ -300,21 +412,21 @@ function WorkspaceScreen() {
         </main>
       </div>
 
+      <DragoverOverlay
+        open={windowFileOver && mode === "pdf" && pages.length > 0 && !hasOpenModal}
+        label={t("ws.drop.over")}
+      />
+
       <PreviewModal
-        open={previewPage !== null}
-        page={previewPage}
-        doc={previewDoc}
-        number={previewIndex + 1}
-        total={pages.length}
+        open={previewIndex >= 0}
+        pages={pages}
+        docs={docs}
+        currentIndex={previewIndex}
+        onSelectIndex={(idx) => {
+          const target = pages[idx];
+          if (target) setPreviewId(target.id);
+        }}
         onClose={() => setPreviewId(null)}
-        onPrev={() => {
-          if (previewIndex > 0) setPreviewId(pages[previewIndex - 1].id);
-        }}
-        onNext={() => {
-          if (previewIndex >= 0 && previewIndex < pages.length - 1) {
-            setPreviewId(pages[previewIndex + 1].id);
-          }
-        }}
       />
 
       <ExportDialog
@@ -322,6 +434,12 @@ function WorkspaceScreen() {
         onClose={closeExport}
         docs={exportTarget?.docs ?? []}
         pages={exportTarget?.pages ?? []}
+      />
+
+      <ResetConfirmModal
+        open={resetOpen}
+        onClose={() => setResetOpen(false)}
+        onConfirm={resetWorkspace}
       />
     </div>
   );

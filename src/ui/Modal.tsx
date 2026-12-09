@@ -6,12 +6,22 @@ import { Button } from "./Button";
 interface ModalProps {
   open: boolean;
   onClose: () => void;
-  title: string;
+  title?: string;
   children: ReactNode;
   /** Lebar maksimum dialog. */
   width?: "sm" | "md" | "lg";
   /** Dialog konfirmasi penting (destruktif) → `role="alertdialog"`. */
   alert?: boolean;
+  /** Sembunyikan header bawaan bila isi dialog menggambar tata letak sendiri. */
+  hideHeader?: boolean;
+  /** ID judul kustom saat `hideHeader` aktif. */
+  labelledBy?: string;
+  /** ID deskripsi untuk `aria-describedby`. */
+  describedBy?: string;
+  /** Tandai dialog sedang sibuk memproses. */
+  busy?: boolean;
+  /** Kelas tambahan untuk `.m-body`. */
+  bodyClassName?: string;
 }
 
 const WIDTH_CLASS = { sm: "sm", md: "", lg: "lg" } as const;
@@ -19,10 +29,15 @@ const WIDTH_CLASS = { sm: "sm", md: "", lg: "lg" } as const;
 export function Modal({
   open,
   onClose,
-  title,
+  title = "",
   children,
   width = "md",
   alert = false,
+  hideHeader = false,
+  labelledBy,
+  describedBy,
+  busy = false,
+  bodyClassName = "",
 }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -58,18 +73,22 @@ export function Modal({
         ref={panelRef}
         role={alert ? "alertdialog" : "dialog"}
         aria-modal="true"
-        aria-labelledby={titleId}
+        aria-labelledby={labelledBy ?? titleId}
+        aria-describedby={describedBy}
+        aria-busy={busy || undefined}
         className={["modal", WIDTH_CLASS[width]].filter(Boolean).join(" ")}
         onClick={(event) => event.stopPropagation()}
       >
         <i className="grab" aria-hidden="true" />
-        <div className="m-head">
-          <h2 id={titleId}>{title}</h2>
-          <Button variant="ghost" size="sm" onClick={onClose}>
-            {t("common.close")}
-          </Button>
-        </div>
-        <div className="m-body">{children}</div>
+        {hideHeader ? null : (
+          <div className="m-head">
+            <h2 id={titleId}>{title}</h2>
+            <Button variant="ghost" size="sm" onClick={onClose}>
+              {t("common.close")}
+            </Button>
+          </div>
+        )}
+        <div className={`m-body ${bodyClassName}`.trim()}>{children}</div>
       </div>
     </div>
   );
