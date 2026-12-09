@@ -1,19 +1,35 @@
-import { useRef, useState } from "react";
-import { RotateCcw, RotateCw } from "lucide-react";
+import { useState } from "react";
+import {
+  Eraser,
+  ListChecks,
+  Plus,
+  RotateCcw,
+  RotateCw,
+  Scissors,
+  Trash2,
+  TriangleAlert,
+} from "lucide-react";
 import { dispatch, useWorkspace } from "../../../core/state/store";
+import { useLocale } from "../../../core/i18n";
 import { Button } from "../../../ui/Button";
 import { parseRange } from "../../extract/parseRange";
 
 interface WorkspaceToolbarProps {
-  onAddFiles: (files: File[]) => void;
+  /** Buka pemilih berkas (input di route, dipakai bersama dropzone/addtile). */
+  onPick: () => void;
   /** Reset workspace dari pemilik state (membatalkan impor + melepas cache). */
   onReset: () => void;
 }
 
-export function WorkspaceToolbar({ onAddFiles, onReset }: WorkspaceToolbarProps) {
-  const inputRef = useRef<HTMLInputElement>(null);
+/**
+ * Toolbar workspace (paritas `.toolbar` paket desain): aksi massal, putar
+ * pilihan, hitungan pilihan, reset, plus panel rentang yang meluncur. Tombol
+ * "Tambah PDF" tetap ada berdampingan dengan dropzone.
+ */
+export function WorkspaceToolbar({ onPick, onReset }: WorkspaceToolbarProps) {
   const pages = useWorkspace((state) => state.pages);
   const selected = useWorkspace((state) => state.selected);
+  const { t } = useLocale();
   const hasSelection = selected.length > 0;
   const hasContent = pages.length > 0;
 
@@ -36,128 +52,134 @@ export function WorkspaceToolbar({ onAddFiles, onReset }: WorkspaceToolbarProps)
   const resetWorkspace = () => {
     if (
       hasContent &&
-      !window.confirm("Reset workspace? Perubahan yang belum diekspor akan hilang.")
+      !window.confirm(t("ws.reset.confirm"))
     ) {
       return;
     }
     setRangeText("");
     setRangeError(null);
+    setRangeOpen(false);
     onReset();
   };
 
   return (
-    <div className="rounded-lg border border-line bg-card p-2">
-      <div className="flex flex-wrap items-center gap-2">
-        <input
-          ref={inputRef}
-          type="file"
-          accept="application/pdf,.pdf"
-          multiple
-          hidden
-          onChange={(event) => {
-            const files = Array.from(event.target.files ?? []);
-            if (files.length > 0) onAddFiles(files);
-            event.target.value = "";
-          }}
-        />
-        <Button size="sm" variant="secondary" onClick={() => inputRef.current?.click()}>
-          + Tambah PDF
-        </Button>
-        <span className="mx-1 h-5 w-px bg-line" aria-hidden="true" />
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={() => dispatch({ type: "select-all" })}
-          disabled={!hasContent}
-        >
-          Pilih semua
-        </Button>
-        <Button
-          size="sm"
-          variant={rangeOpen ? "secondary" : "ghost"}
-          onClick={() => {
-            setRangeOpen((open) => !open);
-            setRangeError(null);
-          }}
-          disabled={!hasContent}
-          aria-expanded={rangeOpen}
-        >
-          Ekstrak rentang
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={() => dispatch({ type: "clear-selection" })}
-          disabled={!hasSelection}
-        >
-          Bersihkan pilihan
-        </Button>
-        <Button
-          size="sm"
-          variant="danger"
-          onClick={() => dispatch({ type: "delete", ids: selected })}
-          disabled={!hasSelection}
-        >
-          Hapus pilihan
-        </Button>
-        <span className="mx-1 h-5 w-px bg-line" aria-hidden="true" />
-        <Button
-          size="sm"
-          variant="secondary"
-          icon={<RotateCcw size={15} />}
-          onClick={() => dispatch({ type: "rotate", ids: selected, deg: -90 })}
-          disabled={!hasSelection}
-          aria-label="Putar pilihan 90 derajat berlawanan jarum jam"
-        >
-          −90°
-        </Button>
-        <Button
-          size="sm"
-          variant="secondary"
-          icon={<RotateCw size={15} />}
-          onClick={() => dispatch({ type: "rotate", ids: selected, deg: 90 })}
-          disabled={!hasSelection}
-          aria-label="Putar pilihan 90 derajat searah jarum jam"
-        >
-          +90°
-        </Button>
-        <span className="ml-auto font-mono text-[11px] tabular-nums text-ink-soft">
-          {selected.length > 0 ? `${selected.length} dipilih` : "belum ada pilihan"}
+    <div>
+      <div className="toolbar">
+        <div className="tb-scroll">
+          <Button
+            size="sm"
+            variant="secondary"
+            icon={<Plus size={15} />}
+            onClick={onPick}
+          >
+            {t("ws.addPdf")}
+          </Button>
+          <i className="sep" aria-hidden="true" />
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={<ListChecks size={15} />}
+            onClick={() => dispatch({ type: "select-all" })}
+            disabled={!hasContent}
+          >
+            {t("ws.selectAll")}
+          </Button>
+          <Button
+            size="sm"
+            variant={rangeOpen ? "on" : "ghost"}
+            icon={<Scissors size={15} />}
+            onClick={() => {
+              setRangeOpen((open) => !open);
+              setRangeError(null);
+            }}
+            disabled={!hasContent}
+            aria-expanded={rangeOpen}
+          >
+            {t("ws.extract")}
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={<Eraser size={15} />}
+            onClick={() => dispatch({ type: "clear-selection" })}
+            disabled={!hasSelection}
+          >
+            {t("ws.clearSelection")}
+          </Button>
+          <Button
+            size="sm"
+            variant="danger"
+            icon={<Trash2 size={15} />}
+            onClick={() => dispatch({ type: "delete", ids: selected })}
+            disabled={!hasSelection}
+          >
+            {t("ws.deleteSelection")}
+          </Button>
+          <i className="sep" aria-hidden="true" />
+          <Button
+            size="sm"
+            variant="secondary"
+            icon={<RotateCcw size={15} />}
+            onClick={() => dispatch({ type: "rotate", ids: selected, deg: -90 })}
+            disabled={!hasSelection}
+            aria-label={t("ws.rotateCcw")}
+          >
+            −90°
+          </Button>
+          <Button
+            size="sm"
+            variant="secondary"
+            icon={<RotateCw size={15} />}
+            onClick={() => dispatch({ type: "rotate", ids: selected, deg: 90 })}
+            disabled={!hasSelection}
+            aria-label={t("ws.rotateCw")}
+          >
+            +90°
+          </Button>
+        </div>
+
+        <span className={`mono selcount ${hasSelection ? "on" : ""}`}>
+          {hasSelection ? t("ws.selCount", { n: selected.length }) : t("ws.selNone")}
         </span>
         <Button size="sm" variant="ghost" onClick={resetWorkspace} disabled={!hasContent}>
-          Reset workspace
+          {t("ws.reset")}
         </Button>
       </div>
 
-      {rangeOpen ? (
-        <div className="mt-2 flex flex-wrap items-center gap-2 border-t border-line pt-2">
-          <label htmlFor="range-input" className="text-xs text-ink-soft">
-            Rentang halaman hasil
-          </label>
-          <input
-            id="range-input"
-            value={rangeText}
-            onChange={(event) => setRangeText(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") applyRange();
-            }}
-            placeholder="1-3, 5, 7-8"
-            className="h-8 w-40 rounded-md border border-line bg-canvas px-2 font-mono text-xs tabular-nums text-ink"
-          />
-          <Button size="sm" variant="primary" onClick={applyRange}>
-            Pilih
-          </Button>
-          {rangeError ? (
-            <span role="alert" className="text-xs text-danger">
-              {rangeError}
-            </span>
-          ) : (
-            <span className="text-xs text-ink-soft">
-              Angka mengikuti urutan saat ini.
-            </span>
-          )}
+      <div className={`rangebox ${rangeOpen ? "open" : ""}`}>
+        <div>
+          <div className="rangebox-in">
+            <label htmlFor="range-input">{t("ws.range.label")}</label>
+            <input
+              id="range-input"
+              className={`input mono ${rangeError ? "err" : ""}`}
+              value={rangeText}
+              onChange={(event) => {
+                setRangeText(event.target.value);
+                if (rangeError) setRangeError(null);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") applyRange();
+              }}
+              tabIndex={rangeOpen ? 0 : -1}
+              placeholder="1-3, 5, 7-8"
+              autoComplete="off"
+              spellCheck={false}
+            />
+            <Button size="sm" variant="primary" onClick={applyRange}>
+              {t("ws.range.apply")}
+            </Button>
+            {rangeError ? (
+              <span className="rmsg err" role="alert">
+                <TriangleAlert size={14} aria-hidden="true" />
+                {rangeError}
+              </span>
+            ) : (
+              <span className="rmsg">{t("ws.range.hint")}</span>
+            )}
+          </div>
         </div>
-      ) : null}
+      </div>
     </div>
   );
 }
