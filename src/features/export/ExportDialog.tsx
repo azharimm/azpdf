@@ -18,6 +18,8 @@ interface ExportDialogProps {
   onClose: () => void;
   docs: SourceDoc[];
   pages: PageItem[];
+  /** Nama file bawaan opsional (mis. `<nama>-gambar.pdf` untuk Gambar ke PDF). */
+  defaultFileName?: string;
 }
 
 type Phase = "form" | "processing" | "done-ok" | "cancel" | "error";
@@ -51,7 +53,13 @@ function defaultName(docs: SourceDoc[]): string {
  * form (tumpukan thumbnail + nama file + peringatan) → memproses (animasi kartu +
  * progress + batalkan) → selesai/batal/gagal (SVG centang/silang + confetti + kartu file).
  */
-export function ExportDialog({ open, onClose, docs, pages }: ExportDialogProps) {
+export function ExportDialog({
+  open,
+  onClose,
+  docs,
+  pages,
+  defaultFileName,
+}: ExportDialogProps) {
   const { t } = useLocale();
   const [phase, setPhase] = useState<Phase>("form");
   const [fileName, setFileName] = useState("azpdf-output.pdf");
@@ -69,11 +77,13 @@ export function ExportDialog({ open, onClose, docs, pages }: ExportDialogProps) 
       exportJob.current.cancel();
       setPhase("form");
       setMessage("");
-      const initial = defaultName(docs);
+      const initial = defaultFileName
+        ? sanitizeFileName(defaultFileName)
+        : defaultName(docs);
       setFileName(initial);
       setSavedName(initial);
     }
-  }, [open, docs]);
+  }, [open, docs, defaultFileName]);
 
   // Batalkan ekspor berjalan saat dialog dilepas.
   useEffect(() => () => exportJob.current.cancel(), []);
