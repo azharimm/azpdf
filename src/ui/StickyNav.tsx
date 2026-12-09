@@ -4,11 +4,18 @@ interface StickyNavProps {
   children: ReactNode;
   /** Paksa latar kaca tanpa menunggu scroll (mis. workspace). */
   solid?: boolean;
+  /** Batasi lebar isi navbar menjadi 860px (mis. halaman privasi). */
+  narrow?: boolean;
   className?: string;
 }
 
 /** Navbar kaca (`backdrop-filter`) yang menyala setelah halaman di-scroll. */
-export function StickyNav({ children, solid = false, className = "" }: StickyNavProps) {
+export function StickyNav({
+  children,
+  solid = false,
+  narrow = false,
+  className = "",
+}: StickyNavProps) {
   const [scrolled, setScrolled] = useState(solid);
 
   useEffect(() => {
@@ -21,7 +28,7 @@ export function StickyNav({ children, solid = false, className = "" }: StickyNav
 
   return (
     <header className={`nav ${scrolled ? "scrolled" : ""} ${className}`}>
-      <div className="nav-in">{children}</div>
+      <div className={`nav-in ${narrow ? "narrow" : ""}`}>{children}</div>
     </header>
   );
 }

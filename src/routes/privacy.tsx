@@ -1,62 +1,120 @@
-import { ArrowLeft } from "lucide-react";
+import type { CSSProperties, ReactNode } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
+import {
+  ArrowLeft,
+  Database,
+  HardDrive,
+  Info,
+  ShieldCheck,
+  TriangleAlert,
+  WifiOff,
+} from "lucide-react";
+import { useLocale, type MessageKey } from "../core/i18n";
 import { Logo } from "../ui/Logo";
+import { StatusBadge } from "../ui/StatusBadge";
+import { StickyNav } from "../ui/StickyNav";
+import { ThemeToggle } from "../ui/ThemeToggle";
+import { useRevealOnScroll } from "../ui/useRevealOnScroll";
 
 export const Route = createFileRoute("/privacy")({ component: Privacy });
 
-const POINTS: { title: string; body: string }[] = [
+interface TimelinePoint {
+  icon: ReactNode;
+  titleKey: MessageKey;
+  bodyKey: MessageKey;
+  warn?: boolean;
+  withStates?: boolean;
+}
+
+const TIMELINE_POINTS: TimelinePoint[] = [
   {
-    title: "Diproses di perangkatmu",
-    body: "Isi PDF, gambar, dan nama file tidak dikirim ke server AzPDF. Tidak ada akun, unggahan, telemetry, atau analytics yang memuat dokumenmu.",
+    icon: <HardDrive className="ic" aria-hidden="true" />,
+    titleKey: "landing.priv.p1.title",
+    bodyKey: "landing.priv.p1.body",
   },
   {
-    title: "Tidak ada simpan otomatis konten",
-    body: "Isi dokumen hanya hidup selama sesi aplikasi. Menutup atau memuat ulang halaman mengakhiri sesi; AzPDF tidak menulis dokumen ke localStorage, IndexedDB, atau cache.",
+    icon: <Database className="ic" aria-hidden="true" />,
+    titleKey: "landing.priv.p2.title",
+    bodyKey: "landing.priv.p2.body",
   },
   {
-    title: "Metadata jaringan tetap ada",
-    body: "Hosting tetap menerima metadata request biasa seperti alamat IP dan waktu akses saat memuat halaman. Itu bukan isi dokumenmu, tetapi juga bukan berarti nol metadata.",
+    icon: <Info className="ic" aria-hidden="true" />,
+    titleKey: "landing.priv.p3.title",
+    bodyKey: "landing.priv.p3.body",
   },
   {
-    title: "Bukan alat sanitasi",
-    body: "Menyimpan ulang atau menghapus halaman tidak menjamin seluruh metadata, lampiran, atau informasi tersembunyi hilang. AzPDF bukan alat redaction.",
+    icon: <TriangleAlert className="ic" aria-hidden="true" />,
+    titleKey: "landing.priv.p4.title",
+    bodyKey: "landing.priv.p4.body",
+    warn: true,
   },
   {
-    title: "Status offline yang jujur",
-    body: "Setelah seluruh aset selesai di-cache, indikator “Siap offline” menyala dan alur inti tetap berjalan tanpa jaringan. Sebelum itu, statusnya tetap “Offline belum siap”.",
+    icon: <WifiOff className="ic" aria-hidden="true" />,
+    titleKey: "landing.priv.p5.title",
+    bodyKey: "landing.priv.p5.body",
+    withStates: true,
   },
 ];
 
 function Privacy() {
+  const { t } = useLocale();
+  useRevealOnScroll();
+
   return (
-    <main id="main" className="mx-auto max-w-2xl px-4 py-10">
-      <header className="mb-8 flex items-center justify-between gap-4">
-        <Link to="/" aria-label="Kembali ke beranda AzPDF">
-          <Logo />
+    <div className="pv-page">
+      <StickyNav narrow>
+        <Link to="/" className="brand" aria-label={t("ws.brand.aria")}>
+          <Logo withWordmark={false} />
+          <span>AzPDF</span>
         </Link>
-        <Link
-          to="/"
-          className="inline-flex items-center gap-1.5 rounded-md border border-line bg-card px-3 py-1.5 text-sm text-ink-soft hover:text-ink"
-        >
-          <ArrowLeft size={15} aria-hidden="true" />
-          Beranda
-        </Link>
-      </header>
+        <nav className="nav-links" aria-label={t("landing.nav.aria")}>
+          <Link to="/" className="btn sm">
+            <ArrowLeft size={16} aria-hidden="true" />
+            {t("nav.home")}
+          </Link>
+          <ThemeToggle />
+        </nav>
+      </StickyNav>
 
-      <h1 className="text-2xl font-bold text-ink">Privasi &amp; Offline</h1>
-      <p className="mt-2 text-sm text-ink-soft">
-        Janji produk AzPDF: rapikan PDF-mu, simpan hasilnya, dan tetap di
-        perangkatmu.
-      </p>
-
-      <dl className="mt-6 space-y-4">
-        {POINTS.map((point) => (
-          <div key={point.title} className="rounded-lg border border-line bg-card p-4">
-            <dt className="font-semibold text-ink">{point.title}</dt>
-            <dd className="mt-1 text-sm text-ink-soft">{point.body}</dd>
+      <main id="main" className="pv">
+        <div className="pv-hero">
+          <div className="pv-badge" aria-hidden="true">
+            <span className="pv-ring" />
+            <span className="pv-ring pv-r2" />
+            <ShieldCheck className="ic" aria-hidden="true" />
           </div>
-        ))}
-      </dl>
-    </main>
+          <h1 className="rv">{t("landing.priv.title")}</h1>
+          <p className="rv" style={{ "--d": ".1s" } as CSSProperties}>
+            {t("landing.priv.lead")}
+          </p>
+        </div>
+
+        <ul className="pv-tl">
+          {TIMELINE_POINTS.map((point, index) => (
+            <li
+              key={point.titleKey}
+              className={`tli rv ${point.warn ? "warn" : ""}`}
+              style={{ "--d": `${index * 0.05}s` } as CSSProperties}
+            >
+              <span className="tli-ic">{point.icon}</span>
+              <div className="tli-c">
+                <h2 className="tli-t">{t(point.titleKey)}</h2>
+                <p className="tli-d">{t(point.bodyKey)}</p>
+                {point.withStates ? (
+                  <div className="states">
+                    <StatusBadge tone="ok" icon={<span className="dot" />}>
+                      {t("offline.ready")}
+                    </StatusBadge>
+                    <StatusBadge tone="warn" icon={<span className="mono">◌</span>}>
+                      {t("offline.notReady")}
+                    </StatusBadge>
+                  </div>
+                ) : null}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </main>
+    </div>
   );
 }
