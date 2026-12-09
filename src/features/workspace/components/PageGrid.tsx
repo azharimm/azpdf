@@ -12,6 +12,12 @@ interface PageGridProps {
   onFiles: (files: File[]) => void;
   /** Buka pemilih berkas. */
   onPick: () => void;
+  /** Hapus halaman (kartu tunggal atau seluruh pilihan) + toast Undo. */
+  onDelete: (ids: string[]) => void;
+  /** Seret berkas aktif di tingkat jendela (menyalakan dropzone kosong). */
+  externalFileOver?: boolean;
+  /** Bersihkan state seret jendela saat drop ditangani panggung. */
+  onClearExternalDrag?: () => void;
 }
 
 function isFileDrag(event: { dataTransfer: DataTransfer | null }): boolean {
@@ -23,7 +29,14 @@ function isFileDrag(event: { dataTransfer: DataTransfer | null }): boolean {
  * Dropzone tampil saat kosong; saat terisi, ubin "Tambah PDF" menutup grid.
  * Seret berkas diterima di seluruh panggung sebagai jalur input tambahan.
  */
-export function PageGrid({ onPreview, onFiles, onPick }: PageGridProps) {
+export function PageGrid({
+  onPreview,
+  onFiles,
+  onPick,
+  onDelete,
+  externalFileOver = false,
+  onClearExternalDrag,
+}: PageGridProps) {
   const { t } = useLocale();
   const pages = useWorkspace((state) => state.pages);
   const docs = useWorkspace((state) => state.docs);
@@ -60,12 +73,14 @@ export function PageGrid({ onPreview, onFiles, onPick }: PageGridProps) {
       onDrop={(event) => {
         if (!isFileDrag(event)) return;
         event.preventDefault();
+        event.stopPropagation();
         setFileOver(false);
+        onClearExternalDrag?.();
         onFiles(Array.from(event.dataTransfer.files));
       }}
     >
       {pages.length === 0 ? (
-        <WorkspaceDropzone over={fileOver} onPick={onPick} />
+        <WorkspaceDropzone over={fileOver || externalFileOver} onPick={onPick} />
       ) : null}
 
       <ul className="pgrid">
@@ -117,7 +132,7 @@ export function PageGrid({ onPreview, onFiles, onPick }: PageGridProps) {
                 onToggle={() => dispatch({ type: "select", ids: [page.id], mode: "toggle" })}
                 onMove={(delta) => dispatch({ type: "move", ids, delta })}
                 onRotate={(deg) => dispatch({ type: "rotate", ids, deg })}
-                onDelete={() => dispatch({ type: "delete", ids })}
+                onDelete={() => onDelete(ids)}
                 onPreview={() => onPreview(page)}
                 canMoveUp={index > 0}
                 canMoveDown={index < pages.length - 1}
@@ -127,22 +142,17 @@ export function PageGrid({ onPreview, onFiles, onPick }: PageGridProps) {
         })}
 
         {pages.length > 0 ? (
-          <li
-            className={`addtile ${fileOver ? "over" : ""}`}
-            role="button"
-            tabIndex={0}
-            onClick={onPick}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                onPick();
-              }
-            }}
-          >
-            <span className="at-ic">
-              <Plus size={20} />
-            </span>
-            <span>{t("ws.addTile")}</span>
+          <li>
+            <button
+              type="button"
+              className={`addtile ${fileOver ? "over" : ""}`}
+              onClick={onPick}
+            >
+              <span className="at-ic">
+                <Plus size={20} />
+              </span>
+              <span>{t("ws.addTile")}</span>
+            </button>
           </li>
         ) : null}
       </ul>

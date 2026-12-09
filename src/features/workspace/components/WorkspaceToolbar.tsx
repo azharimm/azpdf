@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Eraser,
   ListChecks,
@@ -17,8 +17,10 @@ import { parseRange } from "../../extract/parseRange";
 interface WorkspaceToolbarProps {
   /** Buka pemilih berkas (input di route, dipakai bersama dropzone/addtile). */
   onPick: () => void;
-  /** Reset workspace dari pemilik state (membatalkan impor + melepas cache). */
-  onReset: () => void;
+  /** Minta konfirmasi reset workspace (membuka dialog konfirmasi). */
+  onRequestReset: () => void;
+  /** Hapus halaman terpilih + tampilkan toast Undo. */
+  onDelete: (ids: string[]) => void;
 }
 
 /**
@@ -26,7 +28,11 @@ interface WorkspaceToolbarProps {
  * pilihan, hitungan pilihan, reset, plus panel rentang yang meluncur. Tombol
  * "Tambah PDF" tetap ada berdampingan dengan dropzone.
  */
-export function WorkspaceToolbar({ onPick, onReset }: WorkspaceToolbarProps) {
+export function WorkspaceToolbar({
+  onPick,
+  onRequestReset,
+  onDelete,
+}: WorkspaceToolbarProps) {
   const pages = useWorkspace((state) => state.pages);
   const selected = useWorkspace((state) => state.selected);
   const { t } = useLocale();
@@ -36,6 +42,14 @@ export function WorkspaceToolbar({ onPick, onReset }: WorkspaceToolbarProps) {
   const [rangeOpen, setRangeOpen] = useState(false);
   const [rangeText, setRangeText] = useState("");
   const [rangeError, setRangeError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (pages.length === 0) {
+      setRangeOpen(false);
+      setRangeText("");
+      setRangeError(null);
+    }
+  }, [pages.length]);
 
   const applyRange = () => {
     const result = parseRange(rangeText, pages.length);
@@ -47,19 +61,6 @@ export function WorkspaceToolbar({ onPick, onReset }: WorkspaceToolbarProps) {
     const ids = result.indices.map((n) => pages[n - 1].id);
     dispatch({ type: "select", ids, mode: "replace" });
     setRangeOpen(false);
-  };
-
-  const resetWorkspace = () => {
-    if (
-      hasContent &&
-      !window.confirm(t("ws.reset.confirm"))
-    ) {
-      return;
-    }
-    setRangeText("");
-    setRangeError(null);
-    setRangeOpen(false);
-    onReset();
   };
 
   return (
@@ -110,7 +111,7 @@ export function WorkspaceToolbar({ onPick, onReset }: WorkspaceToolbarProps) {
             size="sm"
             variant="danger"
             icon={<Trash2 size={15} />}
-            onClick={() => dispatch({ type: "delete", ids: selected })}
+            onClick={() => onDelete(selected)}
             disabled={!hasSelection}
           >
             {t("ws.deleteSelection")}
@@ -141,7 +142,7 @@ export function WorkspaceToolbar({ onPick, onReset }: WorkspaceToolbarProps) {
         <span className={`mono selcount ${hasSelection ? "on" : ""}`}>
           {hasSelection ? t("ws.selCount", { n: selected.length }) : t("ws.selNone")}
         </span>
-        <Button size="sm" variant="ghost" onClick={resetWorkspace} disabled={!hasContent}>
+        <Button size="sm" variant="ghost" onClick={onRequestReset} disabled={!hasContent}>
           {t("ws.reset")}
         </Button>
       </div>
