@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { Logo } from "../ui/Logo";
 
@@ -35,9 +36,10 @@ function Privacy() {
         </Link>
         <Link
           to="/"
-          className="rounded-md border border-line bg-card px-3 py-1.5 text-sm text-ink-soft hover:text-ink"
+          className="inline-flex items-center gap-1.5 rounded-md border border-line bg-card px-3 py-1.5 text-sm text-ink-soft hover:text-ink"
         >
-          ← Beranda
+          <ArrowLeft size={15} aria-hidden="true" />
+          Beranda
         </Link>
       </header>
 
