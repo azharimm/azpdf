@@ -58,23 +58,47 @@ function RadioGroup<T extends string | number>({
   disabled = false,
 }: RadioGroupProps<T>) {
   const legendId = useId();
+  const groupRef = useRef<HTMLDivElement>(null);
+
+  const selectAt = (index: number) => {
+    if (disabled) return;
+    const next = options[index];
+    if (!next) return;
+    onChange(next.value);
+    groupRef.current?.querySelectorAll<HTMLButtonElement>('[role="radio"]')?.[index]?.focus();
+  };
 
   return (
     <fieldset className={`opt ${disabled ? "dis" : ""}`}>
       <legend id={legendId}>{label}</legend>
-      <div className="radios" role="radiogroup" aria-labelledby={legendId}>
-        {options.map((option) => (
-          <button
-            key={String(option.value)}
-            type="button"
-            role="radio"
-            aria-checked={value === option.value}
-            disabled={disabled}
-            onClick={() => onChange(option.value)}
-          >
-            {option.label}
-          </button>
-        ))}
+      <div ref={groupRef} className="radios" role="radiogroup" aria-labelledby={legendId}>
+        {options.map((option, index) => {
+          const checked = value === option.value;
+          return (
+            <button
+              key={String(option.value)}
+              type="button"
+              role="radio"
+              tabIndex={checked ? 0 : -1}
+              aria-checked={checked}
+              disabled={disabled}
+              onClick={() => onChange(option.value)}
+              onKeyDown={(event) => {
+                let nextIndex = -1;
+                if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+                  nextIndex = (index + 1) % options.length;
+                } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+                  nextIndex = (index - 1 + options.length) % options.length;
+                }
+                if (nextIndex < 0) return;
+                event.preventDefault();
+                selectAt(nextIndex);
+              }}
+            >
+              {option.label}
+            </button>
+          );
+        })}
       </div>
     </fieldset>
   );

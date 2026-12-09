@@ -147,7 +147,7 @@ export function WorkspaceToolbar({
         </Button>
       </div>
 
-      <div className={`rangebox ${rangeOpen ? "open" : ""}`}>
+      <div className={`rangebox ${rangeOpen ? "open" : ""}`} inert={!rangeOpen}>
         <div>
           <div className="rangebox-in">
             <label htmlFor="range-input">{t("ws.range.label")}</label>

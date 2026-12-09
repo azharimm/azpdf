@@ -317,6 +317,8 @@ function WorkspaceScreen() {
               ariaLabel={t("ws.tabs.aria")}
               value={mode}
               onChange={setMode}
+              idPrefix="ws-mode"
+              panelIds={{ pdf: "ws-panel-pdf", images: "ws-panel-images" }}
               options={[
                 { value: "pdf", label: t("ws.tab.pdf"), icon: <FileText size={15} /> },
                 { value: "images", label: t("ws.tab.image"), icon: <ImageIcon size={15} /> },
@@ -327,7 +329,13 @@ function WorkspaceScreen() {
             </span>
           </div>
 
-          <section className="panel" hidden={mode !== "pdf"}>
+          <section
+            id="ws-panel-pdf"
+            role="tabpanel"
+            aria-labelledby="ws-mode-tab-pdf"
+            className="panel"
+            hidden={mode !== "pdf"}
+          >
             {hint ? (
               <p className="hint">
                 {hint.icon}
@@ -401,7 +409,13 @@ function WorkspaceScreen() {
             />
           </section>
 
-          <section className="panel" hidden={mode !== "images"}>
+          <section
+            id="ws-panel-images"
+            role="tabpanel"
+            aria-labelledby="ws-mode-tab-images"
+            className="panel"
+            hidden={mode !== "images"}
+          >
             <ImageProject
               active={mode === "images"}
               modalOpen={hasOpenModal}
