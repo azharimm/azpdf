@@ -67,17 +67,32 @@ export function detectDeviceProfile(): DeviceProfile {
   return "desktop";
 }
 
+type LimitMessageKey = "limit.files" | "limit.pages" | "limit.bytes";
+
 /** Pesan pelanggaran yang bisa ditampilkan langsung ke pengguna. */
-export function formatViolation(violation: LimitViolation): string {
+export function formatViolation(
+  violation: LimitViolation,
+  t?: (key: LimitMessageKey, vars: Record<string, string | number>) => string,
+): string {
+  const limitText =
+    violation.kind === "bytes" ? formatBytes(violation.limit) : violation.limit;
+  const actualText =
+    violation.kind === "bytes" ? formatBytes(violation.actual) : violation.actual;
+
+  if (t) {
+    return t(`limit.${violation.kind}` as LimitMessageKey, {
+      limit: limitText,
+      actual: actualText,
+    });
+  }
+
   switch (violation.kind) {
     case "files":
-      return `Maksimum ${violation.limit} file (mencoba ${violation.actual}).`;
+      return `Maksimum ${limitText} file (mencoba ${actualText}).`;
     case "pages":
-      return `Maksimum ${violation.limit} halaman (mencoba ${violation.actual}).`;
+      return `Maksimum ${limitText} halaman (mencoba ${actualText}).`;
     case "bytes":
-      return `Ukuran total melebihi ${formatBytes(violation.limit)} (mencoba ${formatBytes(
-        violation.actual,
-      )}).`;
+      return `Ukuran total melebihi ${limitText} (mencoba ${actualText}).`;
   }
 }
 

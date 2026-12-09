@@ -44,7 +44,10 @@ export function PageCard({
 
   const ariaLabel = t("ws.card.aria", {
     n: padded,
-    source: `${doc?.name ?? "dokumen"} · hal ${page.sourcePageIndex + 1}`,
+    source: t("ws.chip", {
+      file: doc?.name ?? t("ws.card.unknownDoc"),
+      n: page.sourcePageIndex + 1,
+    }),
     rot: page.rotation !== 0 ? t("ws.card.rot", { deg: page.rotation }) : "",
     state: selected ? t("ws.card.selected") : t("ws.card.unselected"),
   });

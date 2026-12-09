@@ -1,3 +1,4 @@
+import { useLocale } from "../core/i18n";
 import { applyPwaUpdate } from "../core/pwa/offline";
 import { usePwaStatus } from "../core/pwa/usePwaStatus";
 import { Button } from "./Button";
@@ -8,6 +9,7 @@ import { Button } from "./Button";
  */
 export function PwaUpdateBanner() {
   const { needRefresh } = usePwaStatus();
+  const { t } = useLocale();
   if (!needRefresh) return null;
 
   return (
@@ -16,7 +18,7 @@ export function PwaUpdateBanner() {
       aria-live="polite"
       className="fixed inset-x-0 bottom-0 z-40 flex flex-wrap items-center justify-center gap-3 border-t border-line bg-card px-4 py-2 text-sm text-ink shadow-lg"
     >
-      <span>Versi baru AzPDF tersedia.</span>
+      <span>{t("pwa.updateAvailable")}</span>
       <Button
         size="sm"
         variant="primary"
@@ -24,7 +26,7 @@ export function PwaUpdateBanner() {
           void applyPwaUpdate();
         }}
       >
-        Muat ulang
+        {t("pwa.reload")}
       </Button>
     </div>
   );

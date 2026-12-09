@@ -40,10 +40,10 @@ const CONFETTI_PARTICLES = Array.from({ length: 16 }, (_, k) => ({
   cr: `${k * 47}deg`,
 }));
 
-function defaultName(docs: SourceDoc[]): string {
+function defaultName(docs: SourceDoc[], suffix: string): string {
   if (docs.length === 1) {
     const base = docs[0].name.replace(/\.pdf$/i, "");
-    return sanitizeFileName(`${base}-rapi`);
+    return sanitizeFileName(`${base}-${suffix}`);
   }
   return "azpdf-output.pdf";
 }
@@ -79,7 +79,7 @@ export function ExportDialog({
       setMessage("");
       const initial = defaultFileName
         ? sanitizeFileName(defaultFileName)
-        : defaultName(docs);
+        : defaultName(docs, t("ws.export.suffix"));
       setFileName(initial);
       setSavedName(initial);
     }

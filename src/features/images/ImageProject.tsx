@@ -112,12 +112,16 @@ function newId(prefix: string): string {
   return `${prefix}-${uuid}`;
 }
 
-function outputName(images: ProjectImage[]): string {
+function outputName(
+  images: ProjectImage[],
+  suffix: string,
+  fallback: string,
+): string {
   if (images.length === 1) {
     const base = images[0].name.replace(/\.(jpe?g|png)$/i, "");
-    return sanitizeFileName(`${base}-gambar`);
+    return sanitizeFileName(`${base}-${suffix}`);
   }
-  return "gambar-ke-pdf.pdf";
+  return fallback;
 }
 
 function moveItem(list: ProjectImage[], id: string, toIndex: number): ProjectImage[] {
@@ -182,7 +186,7 @@ export function ImageProject({ onExportReady, active, modalOpen }: ImageProjectP
       if (violations.length > 0) {
         failed.push({
           name: file.name,
-          message: violations.map(formatViolation).join(" "),
+          message: violations.map((violation) => formatViolation(violation, t)).join(" "),
         });
         continue;
       }
@@ -198,7 +202,9 @@ export function ImageProject({ onExportReady, active, modalOpen }: ImageProjectP
         failed.push({
           name: file.name,
           message:
-            error instanceof ImageDecodeError ? error.message : "Gagal membaca gambar.",
+            error instanceof ImageDecodeError
+              ? t(`err.img.${error.kind}`)
+              : t("err.img.read"),
         });
       }
     }
@@ -289,7 +295,11 @@ export function ImageProject({ onExportReady, active, modalOpen }: ImageProjectP
       height,
     }));
     const settings = { paper, orientation, marginMm };
-    const defaultExportName = outputName(images);
+    const defaultExportName = outputName(
+      images,
+      t("img.export.suffix"),
+      t("img.export.default"),
+    );
 
     setBusy(true);
     setStatusError(false);

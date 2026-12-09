@@ -3,6 +3,7 @@ import { dispatch, useWorkspace } from "../../../core/state/store";
 import { formatBytes } from "../../../core/limits";
 import { useLocale } from "../../../core/i18n";
 import { Button } from "../../../ui/Button";
+import { LanguageSwitch } from "../../../ui/LanguageSwitch";
 import { Logo } from "../../../ui/Logo";
 import { OfflineBadge } from "../../../ui/OfflineBadge";
 import { ThemeToggle } from "../../../ui/ThemeToggle";
@@ -47,6 +48,9 @@ export function WorkspaceTopBar({ onExport }: WorkspaceTopBarProps) {
             <OfflineBadge />
           </span>
           <span className="hide-md">
+            <LanguageSwitch />
+          </span>
+          <span className="hide-md">
             <ThemeToggle />
           </span>
 
@@ -59,7 +63,7 @@ export function WorkspaceTopBar({ onExport }: WorkspaceTopBarProps) {
               aria-label={t("ws.undoAria", { n: past.length })}
             >
               <Undo2 aria-hidden="true" />
-              <span>Undo</span>
+              <span>{t("common.undo")}</span>
               <b
                 className={`mono ucount ${canUndo ? "on" : ""}`}
                 data-count={canUndo ? past.length : undefined}
@@ -73,7 +77,7 @@ export function WorkspaceTopBar({ onExport }: WorkspaceTopBarProps) {
               disabled={!canRedo}
               aria-label={t("ws.redoAria", { n: future.length })}
             >
-              <span>Redo</span>
+              <span>{t("common.redo")}</span>
               <Redo2 aria-hidden="true" />
             </button>
           </div>

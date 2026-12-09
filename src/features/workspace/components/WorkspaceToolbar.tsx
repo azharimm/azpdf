@@ -54,7 +54,26 @@ export function WorkspaceToolbar({
   const applyRange = () => {
     const result = parseRange(rangeText, pages.length);
     if (!result.ok) {
-      setRangeError(result.detail);
+      const token = result.offending ?? "";
+      switch (result.reason) {
+        case "empty":
+          setRangeError(t("ws.range.err.empty"));
+          break;
+        case "reversed":
+          setRangeError(t("ws.range.err.reversed", { token }));
+          break;
+        case "out-of-range":
+          setRangeError(
+            t(token.includes("-") ? "ws.range.err.rangeOut" : "ws.range.err.pageOut", {
+              token,
+              max: pages.length,
+            }),
+          );
+          break;
+        case "syntax":
+          setRangeError(t("ws.range.err.syntax", { token }));
+          break;
+      }
       return;
     }
     setRangeError(null);

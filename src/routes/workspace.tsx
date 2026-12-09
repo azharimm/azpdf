@@ -32,6 +32,7 @@ import { SelectionBar } from "../features/workspace/components/SelectionBar";
 import { WorkspaceToolbar } from "../features/workspace/components/WorkspaceToolbar";
 import { WorkspaceTopBar } from "../features/workspace/components/WorkspaceTopBar";
 import { Button } from "../ui/Button";
+import { LanguageSwitch } from "../ui/LanguageSwitch";
 import { Progress } from "../ui/Progress";
 import { Segmented } from "../ui/Segmented";
 import { ThemeToggle } from "../ui/ThemeToggle";
@@ -130,7 +131,7 @@ function WorkspaceScreen() {
             if (violations.length > 0) {
               errors.push({
                 name: file.name,
-                message: violations.map(formatViolation).join(" "),
+                message: violations.map((violation) => formatViolation(violation, t)).join(" "),
               });
               continue;
             }
@@ -160,7 +161,9 @@ function WorkspaceScreen() {
             errors.push({
               name: file.name,
               message:
-                error instanceof PdfInspectError ? error.message : "Gagal membaca file.",
+                error instanceof PdfInspectError
+                  ? t(`err.pdf.${error.kind}`)
+                  : t("err.pdf.read"),
             });
           }
         }
@@ -324,7 +327,8 @@ function WorkspaceScreen() {
                 { value: "images", label: t("ws.tab.image"), icon: <ImageIcon size={15} /> },
               ]}
             />
-            <span className="show-md">
+            <span className="show-md items-center gap-2">
+              <LanguageSwitch />
               <ThemeToggle />
             </span>
           </div>
@@ -379,7 +383,7 @@ function WorkspaceScreen() {
                   ))}
                 </ul>
                 <Button size="xs" variant="ghost" onClick={() => setImportErrors([])}>
-                  Tutup
+                  {t("common.close")}
                 </Button>
               </div>
             ) : null}
