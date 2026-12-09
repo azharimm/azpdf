@@ -1,5 +1,7 @@
+import { Moon, Sun, SunMoon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { applyTheme, readThemeMode, writeThemeMode, type ThemeMode } from "../core/theme";
+import { useLocale, type MessageKey } from "../core/i18n";
 
 const NEXT: Record<ThemeMode, ThemeMode> = {
   light: "dark",
@@ -7,20 +9,19 @@ const NEXT: Record<ThemeMode, ThemeMode> = {
   system: "light",
 };
 
-const LABELS: Record<ThemeMode, string> = {
-  light: "Terang",
-  dark: "Gelap",
-  system: "Sistem",
+const LABEL_KEYS: Record<ThemeMode, MessageKey> = {
+  light: "theme.light",
+  dark: "theme.dark",
+  system: "theme.system",
 };
 
-const GLYPHS: Record<ThemeMode, string> = {
-  light: "☀",
-  dark: "☾",
-  system: "◐",
-};
-
-export function ThemeToggle() {
+/**
+ * Pengalih tema Terang → Gelap → Sistem. Menampilkan ketiga ikon yang
+ * saling silang-pudar sesuai mode aktif (paritas `.theme` paket desain).
+ */
+export function ThemeToggle({ className = "" }: { className?: string }) {
   const [mode, setMode] = useState<ThemeMode>("system");
+  const { t } = useLocale();
 
   useEffect(() => {
     const initial = readThemeMode();
@@ -41,16 +42,23 @@ export function ThemeToggle() {
     applyTheme(next);
   };
 
+  const label = t(LABEL_KEYS[mode]);
+
   return (
     <button
       type="button"
       onClick={cycle}
-      title={`Tema: ${LABELS[mode]} (klik untuk ganti)`}
-      aria-label={`Tema saat ini ${LABELS[mode]}. Klik untuk ganti tema.`}
-      className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line bg-card px-2.5 text-xs text-ink-soft hover:text-ink"
+      data-mode={mode}
+      title={t("theme.title", { mode: label })}
+      aria-label={t("theme.aria", { mode: label })}
+      className={`theme ${className}`}
     >
-      <span aria-hidden="true">{GLYPHS[mode]}</span>
-      <span aria-hidden="true">{LABELS[mode]}</span>
+      <span className="tico" aria-hidden="true">
+        <Sun className="i-sun" size={16} />
+        <Moon className="i-moon" size={16} />
+        <SunMoon className="i-system" size={16} />
+      </span>
+      <span className="tl">{label}</span>
     </button>
   );
 }

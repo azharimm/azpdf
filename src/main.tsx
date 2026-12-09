@@ -5,6 +5,8 @@ import { RouterProvider } from "@tanstack/react-router";
 import { getRouter } from "./router";
 import { applyTheme, readThemeMode } from "./core/theme";
 import { initPwa } from "./core/pwa/offline";
+import { LocaleProvider } from "./core/i18n";
+import { ToastProvider } from "./ui/Toaster";
 
 // Terapkan tema tersimpan sebelum render pertama untuk menghindari kedipan.
 applyTheme(readThemeMode());
@@ -17,5 +19,11 @@ const rootElement = document.getElementById("app")!;
 
 if (!rootElement.innerHTML) {
   const root = ReactDOM.createRoot(rootElement);
-  root.render(<RouterProvider router={router} />);
+  root.render(
+    <LocaleProvider>
+      <ToastProvider>
+        <RouterProvider router={router} />
+      </ToastProvider>
+    </LocaleProvider>,
+  );
 }

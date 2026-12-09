@@ -1,3 +1,4 @@
+import { ArrowDown, ArrowUp, X } from "lucide-react";
 import type { DecodedImage } from "../../../core/image/types";
 
 export interface ProjectImage extends DecodedImage {
@@ -56,26 +57,26 @@ export function ImageCard({
           onClick={() => onMove(-1)}
           disabled={!canMoveUp}
           aria-label={`Pindahkan gambar ${number} ke atas`}
-          className="h-7 w-7 rounded border border-line text-ink-soft hover:text-ink disabled:opacity-40"
+          className="inline-grid h-7 w-7 place-items-center rounded border border-line text-ink-soft hover:text-ink disabled:opacity-40"
         >
-          ↑
+          <ArrowUp size={14} />
         </button>
         <button
           type="button"
           onClick={() => onMove(1)}
           disabled={!canMoveDown}
           aria-label={`Pindahkan gambar ${number} ke bawah`}
-          className="h-7 w-7 rounded border border-line text-ink-soft hover:text-ink disabled:opacity-40"
+          className="inline-grid h-7 w-7 place-items-center rounded border border-line text-ink-soft hover:text-ink disabled:opacity-40"
         >
-          ↓
+          <ArrowDown size={14} />
         </button>
         <button
           type="button"
           onClick={onRemove}
           aria-label={`Hapus gambar ${number}`}
-          className="ml-auto h-7 w-7 rounded border border-line text-danger hover:border-danger"
+          className="ml-auto inline-grid h-7 w-7 place-items-center rounded border border-line text-danger hover:border-danger"
         >
-          ✕
+          <X size={14} />
         </button>
       </div>
     </div>

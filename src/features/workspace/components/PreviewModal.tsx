@@ -1,3 +1,4 @@
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useState } from "react";
 import type { PageItem, SourceDoc } from "../../../core/state/types";
 import { Button } from "../../../ui/Button";
@@ -40,11 +41,25 @@ export function PreviewModal({
       width="lg"
     >
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <Button size="sm" variant="secondary" onClick={onPrev} disabled={number <= 1}>
-          ← Sebelumnya
+        <Button
+          size="sm"
+          variant="secondary"
+          icon={<ArrowLeft size={15} />}
+          onClick={onPrev}
+          disabled={number <= 1}
+        >
+          Sebelumnya
         </Button>
-        <Button size="sm" variant="secondary" onClick={onNext} disabled={number >= total}>
-          Berikutnya →
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={onNext}
+          disabled={number >= total}
+        >
+          Berikutnya
+          <span aria-hidden="true" className="inline-flex">
+            <ArrowRight size={15} />
+          </span>
         </Button>
         <span className="mx-1 h-5 w-px bg-line" aria-hidden="true" />
         {ZOOMS.map((value) => (

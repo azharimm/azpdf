@@ -1,3 +1,4 @@
+import { ArrowLeft, ArrowRight, Check, RotateCcw, RotateCw, X, ZoomIn } from "lucide-react";
 import type { PageItem, SourceDoc } from "../../../core/state/types";
 import { Chip, docColor } from "../../../ui/Chip";
 import { usePageThumbnail } from "../usePageThumbnail";
@@ -102,9 +103,9 @@ export function PageCard({
         {selected ? (
           <span
             aria-hidden="true"
-            className="absolute bottom-1.5 right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-[11px] font-bold text-white"
+            className="absolute bottom-1.5 right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-white"
           >
-            ✓
+            <Check size={12} strokeWidth={3} />
           </span>
         ) : null}
       </button>
@@ -121,50 +122,50 @@ export function PageCard({
           onClick={() => onMove(-1)}
           disabled={!canMoveUp}
           aria-label={`Pindahkan halaman ${number} ke kiri`}
-          className="h-7 w-7 rounded border border-line text-ink-soft hover:text-ink disabled:opacity-40"
+          className="inline-grid h-7 w-7 place-items-center rounded border border-line text-ink-soft hover:text-ink disabled:opacity-40"
         >
-          <span aria-hidden="true">←</span>
+          <ArrowLeft size={14} />
         </button>
         <button
           type="button"
           onClick={() => onMove(1)}
           disabled={!canMoveDown}
           aria-label={`Pindahkan halaman ${number} ke kanan`}
-          className="h-7 w-7 rounded border border-line text-ink-soft hover:text-ink disabled:opacity-40"
+          className="inline-grid h-7 w-7 place-items-center rounded border border-line text-ink-soft hover:text-ink disabled:opacity-40"
         >
-          <span aria-hidden="true">→</span>
+          <ArrowRight size={14} />
         </button>
         <button
           type="button"
           onClick={() => onRotate(-90)}
           aria-label={`Putar halaman ${number} 90 derajat berlawanan jarum jam`}
-          className="h-7 w-7 rounded border border-line text-ink-soft hover:text-ink"
+          className="inline-grid h-7 w-7 place-items-center rounded border border-line text-ink-soft hover:text-ink"
         >
-          <span aria-hidden="true">⟲</span>
+          <RotateCcw size={14} />
         </button>
         <button
           type="button"
           onClick={() => onRotate(90)}
           aria-label={`Putar halaman ${number} 90 derajat searah jarum jam`}
-          className="h-7 w-7 rounded border border-line text-ink-soft hover:text-ink"
+          className="inline-grid h-7 w-7 place-items-center rounded border border-line text-ink-soft hover:text-ink"
         >
-          <span aria-hidden="true">⟳</span>
+          <RotateCw size={14} />
         </button>
         <button
           type="button"
           onClick={onPreview}
           aria-label={`Pratinjau halaman ${number}`}
-          className="h-7 w-7 rounded border border-line text-ink-soft hover:text-ink"
+          className="inline-grid h-7 w-7 place-items-center rounded border border-line text-ink-soft hover:text-ink"
         >
-          <span aria-hidden="true">⌕</span>
+          <ZoomIn size={14} />
         </button>
         <button
           type="button"
           onClick={onDelete}
           aria-label={`Hapus halaman ${number} dari hasil`}
-          className="ml-auto h-7 w-7 rounded border border-line text-danger hover:border-danger"
+          className="ml-auto inline-grid h-7 w-7 place-items-center rounded border border-line text-danger hover:border-danger"
         >
-          <span aria-hidden="true">✕</span>
+          <X size={14} />
         </button>
       </div>
     </div>

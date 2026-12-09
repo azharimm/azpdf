@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { RotateCcw, RotateCw } from "lucide-react";
 import { dispatch, useWorkspace } from "../../../core/state/store";
 import { Button } from "../../../ui/Button";
 import { parseRange } from "../../extract/parseRange";
@@ -103,20 +104,22 @@ export function WorkspaceToolbar({ onAddFiles, onReset }: WorkspaceToolbarProps)
         <Button
           size="sm"
           variant="secondary"
+          icon={<RotateCcw size={15} />}
           onClick={() => dispatch({ type: "rotate", ids: selected, deg: -90 })}
           disabled={!hasSelection}
           aria-label="Putar pilihan 90 derajat berlawanan jarum jam"
         >
-          ⟲ −90°
+          −90°
         </Button>
         <Button
           size="sm"
           variant="secondary"
+          icon={<RotateCw size={15} />}
           onClick={() => dispatch({ type: "rotate", ids: selected, deg: 90 })}
           disabled={!hasSelection}
           aria-label="Putar pilihan 90 derajat searah jarum jam"
         >
-          ⟳ +90°
+          +90°
         </Button>
         <span className="ml-auto font-mono text-[11px] tabular-nums text-ink-soft">
           {selected.length > 0 ? `${selected.length} dipilih` : "belum ada pilihan"}

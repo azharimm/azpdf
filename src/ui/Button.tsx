@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
-type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
-type ButtonSize = "sm" | "md";
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "on";
+export type ButtonSize = "xs" | "sm" | "md" | "lg";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
@@ -10,20 +10,19 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   icon?: ReactNode;
 }
 
-const VARIANTS: Record<ButtonVariant, string> = {
-  primary:
-    "bg-accent text-white hover:opacity-90 border border-transparent disabled:opacity-50",
-  secondary:
-    "bg-card text-ink border border-line hover:bg-rail disabled:opacity-50",
-  ghost:
-    "bg-transparent text-ink-soft border border-transparent hover:bg-rail hover:text-ink disabled:opacity-50",
-  danger:
-    "bg-transparent text-danger border border-line hover:border-danger disabled:opacity-50",
+const VARIANT_CLASS: Record<ButtonVariant, string> = {
+  primary: "primary",
+  secondary: "",
+  ghost: "ghost",
+  danger: "danger",
+  on: "on",
 };
 
-const SIZES: Record<ButtonSize, string> = {
-  sm: "h-8 px-2.5 text-xs gap-1.5",
-  md: "h-10 px-3.5 text-sm gap-2",
+const SIZE_CLASS: Record<ButtonSize, string> = {
+  xs: "xs",
+  sm: "sm",
+  md: "",
+  lg: "lg",
 };
 
 export function Button({
@@ -34,13 +33,17 @@ export function Button({
   children,
   ...rest
 }: ButtonProps) {
+  const classes = ["btn", VARIANT_CLASS[variant], SIZE_CLASS[size], className]
+    .filter(Boolean)
+    .join(" ");
+
   return (
-    <button
-      type="button"
-      className={`inline-flex items-center justify-center rounded-md font-medium transition-colors ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
-      {...rest}
-    >
-      {icon ? <span aria-hidden="true">{icon}</span> : null}
+    <button type="button" className={classes} {...rest}>
+      {icon ? (
+        <span aria-hidden="true" className="inline-flex">
+          {icon}
+        </span>
+      ) : null}
       {children}
     </button>
   );
