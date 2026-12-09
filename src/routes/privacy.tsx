@@ -10,6 +10,7 @@ import {
   WifiOff,
 } from "lucide-react";
 import { useLocale, type MessageKey } from "../core/i18n";
+import { LanguageSwitch } from "../ui/LanguageSwitch";
 import { Logo } from "../ui/Logo";
 import { StatusBadge } from "../ui/StatusBadge";
 import { StickyNav } from "../ui/StickyNav";
@@ -72,6 +73,7 @@ function Privacy() {
             <ArrowLeft size={16} aria-hidden="true" />
             {t("nav.home")}
           </Link>
+          <LanguageSwitch />
           <ThemeToggle />
         </nav>
       </StickyNav>

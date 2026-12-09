@@ -157,6 +157,25 @@ export const id = {
   "ws.rotateCardCw": "Putar halaman {n} 90 derajat searah jarum jam",
   "ws.preview": "Pratinjau halaman {n}",
   "ws.deletePage": "Hapus halaman {n} dari hasil",
+  "ws.card.unknownDoc": "dokumen",
+  "ws.range.err.empty": "Masukkan setidaknya satu halaman.",
+  "ws.range.err.reversed": "Rentang {token} terbalik; tulis dari kecil ke besar.",
+  "ws.range.err.rangeOut": "Rentang {token} di luar batas 1–{max}.",
+  "ws.range.err.pageOut": "Halaman {token} di luar batas 1–{max}.",
+  "ws.range.err.syntax": "Bagian “{token}” tidak dikenali.",
+  "limit.files": "Maksimum {limit} file (mencoba {actual}).",
+  "limit.pages": "Maksimum {limit} halaman (mencoba {actual}).",
+  "limit.bytes": "Ukuran total melebihi {limit} (mencoba {actual}).",
+  "err.pdf.encrypted": "PDF terenkripsi / berpassword",
+  "err.pdf.corrupt": "PDF tidak dapat dibaca atau rusak",
+  "err.pdf.unsupported": "Format PDF tidak didukung.",
+  "err.pdf.read": "Gagal membaca file.",
+  "err.img.unsupported": "Hanya JPEG atau PNG yang didukung.",
+  "err.img.corrupt": "Gambar tidak dapat dibaca atau rusak.",
+  "err.img.encode": "Gagal mengodekan gambar.",
+  "err.img.read": "Gagal membaca gambar.",
+  "pwa.updateAvailable": "Versi baru AzPDF tersedia.",
+  "pwa.reload": "Muat ulang",
 
   // ---- Overlays & feedback (Fase 4) ----
   "ws.reset.title": "Reset workspace?",
@@ -186,6 +205,7 @@ export const id = {
   "ws.export.failed": "Ekspor gagal: {detail}",
   "ws.export.failedNoDetail": "Ekspor gagal tanpa detail.",
   "ws.export.pagesShort": "{n} hal",
+  "ws.export.suffix": "rapi",
   "ws.srTitle": "Workspace AzPDF",
 
   // ---- Image-to-PDF (Fase 5) ----
@@ -223,6 +243,8 @@ export const id = {
   "img.card.remove": "Hapus gambar {n}",
   "img.sheet.a4": "A4 · {w} × {h} mm · {m} mm",
   "img.sheet.image": "{w}×{h} px",
+  "img.export.suffix": "gambar",
+  "img.export.default": "gambar-ke-pdf.pdf",
 } as const;
 
 export type MessageKey = keyof typeof id;
@@ -376,6 +398,25 @@ export const en: Record<MessageKey, string> = {
   "ws.rotateCardCw": "Rotate page {n} 90 degrees clockwise",
   "ws.preview": "Preview page {n}",
   "ws.deletePage": "Remove page {n} from the output",
+  "ws.card.unknownDoc": "document",
+  "ws.range.err.empty": "Enter at least one page.",
+  "ws.range.err.reversed": "Range {token} is reversed; write it from smallest to largest.",
+  "ws.range.err.rangeOut": "Range {token} is outside 1–{max}.",
+  "ws.range.err.pageOut": "Page {token} is outside 1–{max}.",
+  "ws.range.err.syntax": "“{token}” is not a valid page or range.",
+  "limit.files": "Maximum {limit} files (tried {actual}).",
+  "limit.pages": "Maximum {limit} pages (tried {actual}).",
+  "limit.bytes": "Total size exceeds {limit} (tried {actual}).",
+  "err.pdf.encrypted": "PDF is encrypted or password-protected",
+  "err.pdf.corrupt": "PDF is unreadable or corrupted",
+  "err.pdf.unsupported": "PDF format is not supported.",
+  "err.pdf.read": "Failed to read file.",
+  "err.img.unsupported": "Only JPEG or PNG images are supported.",
+  "err.img.corrupt": "Image is unreadable or corrupted.",
+  "err.img.encode": "Failed to encode image.",
+  "err.img.read": "Failed to read image.",
+  "pwa.updateAvailable": "A new version of AzPDF is available.",
+  "pwa.reload": "Reload",
 
   // ---- Overlays & feedback ----
   "ws.reset.title": "Reset workspace?",
@@ -405,6 +446,7 @@ export const en: Record<MessageKey, string> = {
   "ws.export.failed": "Export failed: {detail}",
   "ws.export.failedNoDetail": "Export failed without details.",
   "ws.export.pagesShort": "{n} p.",
+  "ws.export.suffix": "tidy",
   "ws.srTitle": "AzPDF Workspace",
 
   // ---- Image-to-PDF ----
@@ -442,6 +484,8 @@ export const en: Record<MessageKey, string> = {
   "img.card.remove": "Remove image {n}",
   "img.sheet.a4": "A4 · {w} × {h} mm · {m} mm",
   "img.sheet.image": "{w}×{h} px",
+  "img.export.suffix": "images",
+  "img.export.default": "images-to-pdf.pdf",
 };
 
 export const messages: Record<"id" | "en", Record<MessageKey, string>> = {
