@@ -1,6 +1,7 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import { CloudUpload, FileDown, Plus, RotateCw, Undo2 } from "lucide-react";
 import { useLocale } from "../../core/i18n";
+import { prefersReducedMotion } from "../../core/motion";
 import { Logo } from "../../ui/Logo";
 import { DOC_COLORS, pageSvg } from "./art";
 
@@ -20,10 +21,7 @@ export function HeroDemo() {
     if (!demo) return;
 
     const q = new URLSearchParams(window.location.search);
-    const RM =
-      document.documentElement.classList.contains("rm") ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      q.get("rm") === "1";
+    const RM = prefersReducedMotion();
     const freeze = q.get("freeze");
 
     type DocKey = "a" | "b";

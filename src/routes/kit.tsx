@@ -69,7 +69,7 @@ function KitPage() {
     <>
       <StickyNav solid>
         <span className="text-[15px] font-extrabold tracking-tight text-ink">AzPDF</span>
-        <span className="badge mono">UI kit</span>
+        <span className="badge mono hide-sm">UI kit</span>
         <nav className="nav-links">
           <a className="navlink" href="/">
             Landing

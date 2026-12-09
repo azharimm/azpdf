@@ -242,7 +242,10 @@ body {
   .btn.on {
     background: var(--az-accent-soft);
     border-color: color-mix(in srgb, var(--az-accent) 40%, transparent);
-    color: var(--az-accent);
+    color: var(--az-accent-2);
+  }
+  .dark .btn.on {
+    color: var(--az-accent-3);
   }
 
   .iconbtn {
@@ -685,21 +688,6 @@ body {
   .landing {
     overflow-x: hidden;
   }
-  /* `?rm=1` menambahkan .rm ke <html>; hentikan gerak seperti prefers-reduced-motion. */
-  .rm *,
-  .rm *::before,
-  .rm *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-  }
-  .rm .rv {
-    opacity: 1;
-    transform: none;
-  }
-  .rm .h1 .w {
-    animation-delay: 0s !important;
-  }
 
   /* brand */
   .brand {
@@ -963,15 +951,11 @@ body {
     font-weight: 600;
     color: var(--az-ink-soft);
   }
+  /* Pakai aksen-2 lebih gelap agar teks putih selalu memenuhi rasio >= 4.5
+     di mode terang maupun gelap (termasuk saat reveal awal `.hero-demo.rv`). */
   .d-tabs .on {
-    background: var(--az-accent);
-    color: #fff;
-  }
-  /* Aksen gelap (#ef4444) terlalu terang untuk teks putih (rasio 3.76 < 4.5).
-     Pakai aksen-2 lebih gelap khusus di mode gelap agar lolos axe; tak terlihat
-     pada pil 11px. Mock sendiri tetap dekoratif (role="img" di wrapper). */
-  .dark .d-tabs .on {
     background: var(--az-accent-2);
+    color: #fff;
   }
   .d-tool {
     display: flex;
@@ -2479,6 +2463,19 @@ body {
   .h1 .w {
     animation-delay: 0s !important;
   }
+}
+
+/* `?rm=1` menambahkan .rm ke <html>; hentikan gerak seperti prefers-reduced-motion. */
+.rm *,
+.rm *::before,
+.rm *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+.rm .h1 .w {
+  animation-delay: 0s !important;
 }
 
 /*
