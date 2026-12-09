@@ -1,12 +1,12 @@
 /**
- * Kamus teks AzPDF (Fase 1, kerangka).
+ * Kamus teks AzPDF.
  *
  * `id` = sumber kebenaran, kata per kata dari paket desain / bundle live.
  * `en` = terjemahan baru (desain hanya Bahasa Indonesia) — perlu ditinjau.
  *
- * Fase 1 baru memuat teks global (kerangka aplikasi, navigasi, tema, status
- * offline, tombol umum). Teks per layar dipindahkan ke sini saat layarnya
- * dibangun ulang (Fase 2 dst.), dan Fase 8 menuntaskan terjemahan `en`.
+ * Fase 1 memuat teks global (kerangka aplikasi, navigasi, tema, status
+ * offline, tombol umum). Fase 2 menambahkan seluruh teks landing. Teks layar
+ * lain menyusul per fase, dan Fase 8 menuntaskan terjemahan `en`.
  */
 export const id = {
   "app.title": "AzPDF — Rapikan PDF di perangkatmu",
@@ -30,6 +30,87 @@ export const id = {
   "common.cancel": "Batal",
   "common.undo": "Undo",
   "common.redo": "Redo",
+
+  // ---- Landing (Fase 2) ----
+  "landing.nav.aria": "Utama",
+  "landing.hero.h1a": "Rapikan PDF, simpan hasilnya,",
+  "landing.hero.h1b": "tetap di perangkatmu.",
+  "landing.hero.lead":
+    "AzPDF mengolah dokumen langsung di browser — tanpa akun, tanpa unggah berkas. Pilih file, rapikan halaman, lalu ekspor salinan baru tanpa menimpa file sumber.",
+  "landing.hero.cta.merge": "Gabung PDF",
+  "landing.hero.cta.image": "Gambar ke PDF",
+  "landing.facts.aria": "Batas perangkat",
+  "landing.facts.desktop": "Batas awal — Desktop",
+  "landing.facts.mobile": "Batas awal — Mobile",
+  "landing.actions.title": "Aksi cepat",
+  "landing.act.merge.title": "Gabung PDF",
+  "landing.act.merge.desc": "Satukan beberapa PDF menjadi satu dokumen.",
+  "landing.act.take.title": "Ambil Halaman",
+  "landing.act.take.desc": "Pilih halaman atau rentang menjadi PDF baru.",
+  "landing.act.arrange.title": "Atur Halaman",
+  "landing.act.arrange.desc": "Susun ulang, putar, dan hapus halaman.",
+  "landing.act.image.title": "Gambar ke PDF",
+  "landing.act.image.desc": "Ubah JPEG/PNG menjadi satu PDF.",
+  "landing.limits.title": "Batas perangkat",
+  "landing.limits.desktop": "Batas awal — Desktop",
+  "landing.limits.mobile": "Batas awal — Mobile",
+  "landing.limits.unit.file": "file",
+  "landing.limits.unit.page": "hal",
+  "landing.limits.raw.desktop": "20 file • 200 hal • 100.0 MB",
+  "landing.limits.raw.mobile": "10 file • 50 hal • 25.0 MB",
+  "landing.limits.note":
+    "Impor, penyusunan ulang, dan ekspor PDF berjalan sepenuhnya di browser. Angka batas di atas masih usulan sampai Phase 0 membuktikannya.",
+  "landing.priv.title": "Privasi & Offline",
+  "landing.priv.lead":
+    "Janji produk AzPDF: rapikan PDF-mu, simpan hasilnya, dan tetap di perangkatmu.",
+  "landing.priv.cta": "Privasi & Offline",
+  "landing.priv.p1.title": "Diproses di perangkatmu",
+  "landing.priv.p1.body":
+    "Isi PDF, gambar, dan nama file tidak dikirim ke server AzPDF. Tidak ada akun, unggahan, telemetry, atau analytics yang memuat dokumenmu.",
+  "landing.priv.p2.title": "Tidak ada simpan otomatis konten",
+  "landing.priv.p2.body":
+    "Isi dokumen hanya hidup selama sesi aplikasi. Menutup atau memuat ulang halaman mengakhiri sesi; AzPDF tidak menulis dokumen ke localStorage, IndexedDB, atau cache.",
+  "landing.priv.p3.title": "Metadata jaringan tetap ada",
+  "landing.priv.p3.body":
+    "Hosting tetap menerima metadata request biasa seperti alamat IP dan waktu akses saat memuat halaman. Itu bukan isi dokumenmu, tetapi juga bukan berarti nol metadata.",
+  "landing.priv.p4.title": "Bukan alat sanitasi",
+  "landing.priv.p4.body":
+    "Menyimpan ulang atau menghapus halaman tidak menjamin seluruh metadata, lampiran, atau informasi tersembunyi hilang. AzPDF bukan alat redaction.",
+  "landing.priv.p5.title": "Status offline yang jujur",
+  "landing.priv.p5.body":
+    "Setelah seluruh aset selesai di-cache, indikator “Siap offline” menyala dan alur inti tetap berjalan tanpa jaringan. Sebelum itu, statusnya tetap “Offline belum siap”.",
+  "landing.footer.tagline": "Rapikan PDF, simpan hasilnya, tetap di perangkatmu.",
+
+  // ---- Demo hero (dekoratif) ----
+  "demo.aria": "Demo alur AzPDF",
+  "demo.undo": "Undo",
+  "demo.add": "Tambah PDF",
+  "demo.selectAll": "Pilih semua",
+  "demo.extract": "Ekstrak rentang",
+  "demo.rotate": "+90°",
+  "demo.export": "Ekspor PDF",
+  "demo.none": "belum ada pilihan",
+  "demo.selected": "{n} dipilih",
+  "demo.drop": "Belum ada halaman. Tambahkan PDF untuk mulai bekerja.",
+  "demo.dropOver": "Lepas PDF di sini",
+  "demo.reading": "Membaca PDF…",
+  "demo.file1": "contoh-dokumen.pdf",
+  "demo.file2": "lampiran-contoh.pdf",
+  "demo.chip": "{file} · hal {n}",
+  "demo.stats0": "0 file • 0 hal • 0 B",
+  "demo.stats2": "2 file • 6 hal • 1.8 MB",
+  "demo.tabs.pdf": "Proyek PDF",
+  "demo.tabs.image": "Proyek Gambar ke PDF",
+  "demo.dialog.title": "Ekspor PDF",
+  "demo.dialog.close": "Tutup",
+  "demo.dialog.name": "Nama file hasil",
+  "demo.dialog.filename": "azpdf-output.pdf",
+  "demo.dialog.count": "{n} halaman akan diekspor",
+  "demo.dialog.cancel": "Batal",
+  "demo.dialog.export": "Ekspor",
+  "demo.dialog.processing": "Memproses output...",
+  "demo.dialog.done": "PDF siap; unduhan dimulai",
+  "demo.dialog.pages": "{n} hal",
 } as const;
 
 export type MessageKey = keyof typeof id;
@@ -56,6 +137,87 @@ export const en: Record<MessageKey, string> = {
   "common.cancel": "Cancel",
   "common.undo": "Undo",
   "common.redo": "Redo",
+
+  // ---- Landing ----
+  "landing.nav.aria": "Main",
+  "landing.hero.h1a": "Tidy up PDFs, save the result,",
+  "landing.hero.h1b": "all on your device.",
+  "landing.hero.lead":
+    "AzPDF processes documents right in your browser — no account, no uploads. Pick files, tidy the pages, then export a fresh copy without touching the source file.",
+  "landing.hero.cta.merge": "Merge PDFs",
+  "landing.hero.cta.image": "Images to PDF",
+  "landing.facts.aria": "Device limits",
+  "landing.facts.desktop": "Starting limit — Desktop",
+  "landing.facts.mobile": "Starting limit — Mobile",
+  "landing.actions.title": "Quick actions",
+  "landing.act.merge.title": "Merge PDFs",
+  "landing.act.merge.desc": "Combine several PDFs into a single document.",
+  "landing.act.take.title": "Extract Pages",
+  "landing.act.take.desc": "Pick pages or a range into a new PDF.",
+  "landing.act.arrange.title": "Arrange Pages",
+  "landing.act.arrange.desc": "Reorder, rotate, and delete pages.",
+  "landing.act.image.title": "Images to PDF",
+  "landing.act.image.desc": "Turn JPEG/PNG into a single PDF.",
+  "landing.limits.title": "Device limits",
+  "landing.limits.desktop": "Starting limit — Desktop",
+  "landing.limits.mobile": "Starting limit — Mobile",
+  "landing.limits.unit.file": "files",
+  "landing.limits.unit.page": "pages",
+  "landing.limits.raw.desktop": "20 files • 200 pages • 100.0 MB",
+  "landing.limits.raw.mobile": "10 files • 50 pages • 25.0 MB",
+  "landing.limits.note":
+    "Importing, rearranging, and exporting PDFs all run entirely in the browser. The limits above are still proposals until Phase 0 proves them.",
+  "landing.priv.title": "Privacy & Offline",
+  "landing.priv.lead":
+    "The AzPDF promise: tidy up your PDFs, save the result, and keep it all on your device.",
+  "landing.priv.cta": "Privacy & Offline",
+  "landing.priv.p1.title": "Processed on your device",
+  "landing.priv.p1.body":
+    "Your PDF contents, images, and file names are not sent to an AzPDF server. There is no account, upload, telemetry, or analytics that carries your documents.",
+  "landing.priv.p2.title": "No automatic content saving",
+  "landing.priv.p2.body":
+    "Document contents live only for the app session. Closing or reloading the page ends the session; AzPDF does not write documents to localStorage, IndexedDB, or cache.",
+  "landing.priv.p3.title": "Network metadata still exists",
+  "landing.priv.p3.body":
+    "Hosting still receives ordinary request metadata such as IP address and access time when the page loads. That is not your document contents, but it does not mean zero metadata either.",
+  "landing.priv.p4.title": "Not a sanitising tool",
+  "landing.priv.p4.body":
+    "Re-saving or deleting pages does not guarantee that all metadata, attachments, or hidden information is gone. AzPDF is not a redaction tool.",
+  "landing.priv.p5.title": "Honest offline status",
+  "landing.priv.p5.body":
+    "Once every asset is cached, the “Ready offline” indicator turns on and the core flow keeps working without a network. Before that, it stays “Offline not ready”.",
+  "landing.footer.tagline": "Tidy up PDFs, save the result, all on your device.",
+
+  // ---- Hero demo (decorative) ----
+  "demo.aria": "AzPDF flow demo",
+  "demo.undo": "Undo",
+  "demo.add": "Add PDF",
+  "demo.selectAll": "Select all",
+  "demo.extract": "Extract range",
+  "demo.rotate": "+90°",
+  "demo.export": "Export PDF",
+  "demo.none": "nothing selected",
+  "demo.selected": "{n} selected",
+  "demo.drop": "No pages yet. Add a PDF to start working.",
+  "demo.dropOver": "Drop PDFs here",
+  "demo.reading": "Reading PDF…",
+  "demo.file1": "contoh-dokumen.pdf",
+  "demo.file2": "lampiran-contoh.pdf",
+  "demo.chip": "{file} · p. {n}",
+  "demo.stats0": "0 files • 0 pages • 0 B",
+  "demo.stats2": "2 files • 6 pages • 1.8 MB",
+  "demo.tabs.pdf": "PDF project",
+  "demo.tabs.image": "Images-to-PDF project",
+  "demo.dialog.title": "Export PDF",
+  "demo.dialog.close": "Close",
+  "demo.dialog.name": "Output file name",
+  "demo.dialog.filename": "azpdf-output.pdf",
+  "demo.dialog.count": "{n} pages will be exported",
+  "demo.dialog.cancel": "Cancel",
+  "demo.dialog.export": "Export",
+  "demo.dialog.processing": "Processing output...",
+  "demo.dialog.done": "PDF ready; download started",
+  "demo.dialog.pages": "{n} pages",
 };
 
 export const messages: Record<"id" | "en", Record<MessageKey, string>> = {
