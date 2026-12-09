@@ -84,6 +84,7 @@ function WorkspaceScreen() {
   const [imageExport, setImageExport] = useState<{
     docs: SourceDoc[];
     pages: PageItem[];
+    defaultName: string;
   } | null>(null);
   const [importErrors, setImportErrors] = useState<ImportError[]>([]);
   const [importing, setImporting] = useState(false);
@@ -326,89 +327,89 @@ function WorkspaceScreen() {
             </span>
           </div>
 
-          {mode === "pdf" ? (
-            <section className="panel">
-              {hint ? (
-                <p className="hint">
-                  {hint.icon}
-                  <span>{t(hint.key)}</span>
-                </p>
-              ) : null}
-
-              <WorkspaceToolbar
-                onPick={openPicker}
-                onRequestReset={() => {
-                  if (pages.length > 0) setResetOpen(true);
-                }}
-                onDelete={deletePages}
-              />
-
-              {importing ? (
-                <div className="importing">
-                  <div className="imp-ic" aria-hidden="true">
-                    <LoaderCircle size={20} />
-                  </div>
-                  <div className="imp-t">
-                    <span role="status" aria-live="polite">
-                      {t("ws.reading")}
-                    </span>
-                    <Progress />
-                  </div>
-                  <Button size="sm" variant="secondary" onClick={cancelImport}>
-                    {t("ws.cancelImport")}
-                  </Button>
-                </div>
-              ) : null}
-
-              {importErrors.length > 0 ? (
-                <div className="alert" role="alert">
-                  <TriangleAlert size={18} aria-hidden="true" />
-                  <ul>
-                    {importErrors.map((error) => (
-                      <li key={error.name}>
-                        <b>{error.name}</b> — {error.message}
-                      </li>
-                    ))}
-                  </ul>
-                  <Button size="xs" variant="ghost" onClick={() => setImportErrors([])}>
-                    Tutup
-                  </Button>
-                </div>
-              ) : null}
-
-              <p className="sr-only" aria-live="polite">
-                {t("ws.srSelected", { n: selected.length })}
+          <section className="panel" hidden={mode !== "pdf"}>
+            {hint ? (
+              <p className="hint">
+                {hint.icon}
+                <span>{t(hint.key)}</span>
               </p>
+            ) : null}
 
-              <PageGrid
-                onPreview={(page) => setPreviewId(page.id)}
-                onFiles={handleAddFiles}
-                onPick={openPicker}
-                onDelete={deletePages}
-                externalFileOver={windowFileOver && pages.length === 0}
-                onClearExternalDrag={() => {
-                  dragDepth.current = 0;
-                  setWindowFileOver(false);
-                }}
-              />
-              <SelectionBar
-                count={selected.length}
-                visible={selected.length > 0 && mode === "pdf"}
-                onRotateLeft={() => dispatch({ type: "rotate", ids: selected, deg: -90 })}
-                onRotateRight={() => dispatch({ type: "rotate", ids: selected, deg: 90 })}
-                onDelete={() => deletePages(selected)}
-                onClear={() => dispatch({ type: "clear-selection" })}
-              />
-            </section>
-          ) : (
-            <section className="panel">
-              <ImageProject
-                onExportReady={(imageDocs, imagePages) =>
-                  setImageExport({ docs: imageDocs, pages: imagePages })
-                }
-              />
-            </section>
-          )}
+            <WorkspaceToolbar
+              onPick={openPicker}
+              onRequestReset={() => {
+                if (pages.length > 0) setResetOpen(true);
+              }}
+              onDelete={deletePages}
+            />
+
+            {importing ? (
+              <div className="importing">
+                <div className="imp-ic" aria-hidden="true">
+                  <LoaderCircle size={20} />
+                </div>
+                <div className="imp-t">
+                  <span role="status" aria-live="polite">
+                    {t("ws.reading")}
+                  </span>
+                  <Progress />
+                </div>
+                <Button size="sm" variant="secondary" onClick={cancelImport}>
+                  {t("ws.cancelImport")}
+                </Button>
+              </div>
+            ) : null}
+
+            {importErrors.length > 0 ? (
+              <div className="alert" role="alert">
+                <TriangleAlert size={18} aria-hidden="true" />
+                <ul>
+                  {importErrors.map((error) => (
+                    <li key={error.name}>
+                      <b>{error.name}</b> — {error.message}
+                    </li>
+                  ))}
+                </ul>
+                <Button size="xs" variant="ghost" onClick={() => setImportErrors([])}>
+                  Tutup
+                </Button>
+              </div>
+            ) : null}
+
+            <p className="sr-only" aria-live="polite">
+              {t("ws.srSelected", { n: selected.length })}
+            </p>
+
+            <PageGrid
+              onPreview={(page) => setPreviewId(page.id)}
+              onFiles={handleAddFiles}
+              onPick={openPicker}
+              onDelete={deletePages}
+              externalFileOver={windowFileOver && pages.length === 0}
+              onClearExternalDrag={() => {
+                dragDepth.current = 0;
+                setWindowFileOver(false);
+              }}
+            />
+            <SelectionBar
+              count={selected.length}
+              visible={selected.length > 0 && mode === "pdf"}
+              onRotateLeft={() => dispatch({ type: "rotate", ids: selected, deg: -90 })}
+              onRotateRight={() => dispatch({ type: "rotate", ids: selected, deg: 90 })}
+              onDelete={() => deletePages(selected)}
+              onClear={() => dispatch({ type: "clear-selection" })}
+            />
+          </section>
+
+          <section className="panel" hidden={mode !== "images"}>
+            <ImageProject
+              active={mode === "images"}
+              modalOpen={hasOpenModal}
+              onExportReady={(imageDocs, imagePages, defaultName) =>
+                setImageExport({ docs: imageDocs, pages: imagePages, defaultName })
+              }
+            />
+          </section>
         </main>
       </div>
 
@@ -434,6 +435,7 @@ function WorkspaceScreen() {
         onClose={closeExport}
         docs={exportTarget?.docs ?? []}
         pages={exportTarget?.pages ?? []}
+        defaultFileName={imageExport?.defaultName}
       />
 
       <ResetConfirmModal
