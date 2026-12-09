@@ -1,5 +1,7 @@
+import { FileDown, Redo2, Undo2 } from "lucide-react";
 import { dispatch, useWorkspace } from "../../../core/state/store";
 import { formatBytes } from "../../../core/limits";
+import { useLocale } from "../../../core/i18n";
 import { Button } from "../../../ui/Button";
 import { Logo } from "../../../ui/Logo";
 import { OfflineBadge } from "../../../ui/OfflineBadge";
@@ -9,56 +11,80 @@ interface WorkspaceTopBarProps {
   onExport: () => void;
 }
 
+/**
+ * Topbar workspace (paritas `.wtop` paket desain): brand, statistik live,
+ * badge offline + tema (disembunyikan di layar sempit, tema pindah ke baris
+ * tab), grup Undo/Redo dengan hitungan langkah, dan tombol ekspor.
+ */
 export function WorkspaceTopBar({ onExport }: WorkspaceTopBarProps) {
   const pages = useWorkspace((state) => state.pages);
   const docs = useWorkspace((state) => state.docs);
   const past = useWorkspace((state) => state.past);
   const future = useWorkspace((state) => state.future);
+  const { t } = useLocale();
   const totalBytes = docs.reduce((sum, doc) => sum + doc.sizeBytes, 0);
+  const canUndo = past.length > 0;
+  const canRedo = future.length > 0;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-rail/95 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3">
-        <a href="/" className="shrink-0" aria-label="Kembali ke beranda AzPDF">
-          <Logo />
+    <header className="wtop nav scrolled">
+      <div className="wtop-in">
+        <a className="brand" href="/" aria-label={t("ws.brand.aria")}>
+          <Logo withWordmark={false} />
+          <span className="brand-name">AzPDF</span>
         </a>
 
-        <span className="font-mono text-xs tabular-nums text-ink-soft">
-          {docs.length} file • {pages.length} hal • {formatBytes(totalBytes)}
+        <span className="mono wstats" aria-live="polite">
+          {t("ws.stats", {
+            files: docs.length,
+            pages: pages.length,
+            size: formatBytes(totalBytes),
+          })}
         </span>
 
-        <div className="ml-auto flex flex-wrap items-center gap-2">
-          <OfflineBadge className="hidden sm:inline-flex" />
-          <ThemeToggle />
+        <div className="wtop-r">
+          <span className="hide-md">
+            <OfflineBadge />
+          </span>
+          <span className="hide-md">
+            <ThemeToggle />
+          </span>
 
-          <div className="flex items-center gap-1 rounded-md border border-line bg-card p-0.5">
+          <div className="ur" role="group">
             <button
               type="button"
+              className="urb"
               onClick={() => dispatch({ type: "undo" })}
-              disabled={past.length === 0}
-              aria-label={`Undo: urungkan perubahan (${past.length} langkah)`}
-              className="h-7 rounded px-2 text-xs text-ink-soft hover:text-ink disabled:opacity-40"
+              disabled={!canUndo}
+              aria-label={t("ws.undoAria", { n: past.length })}
             >
-              <span aria-hidden="true">↩</span> Undo
+              <Undo2 aria-hidden="true" />
+              <span>Undo</span>
+              <b className={`mono ucount ${canUndo ? "on" : ""}`}>
+                {canUndo ? past.length : ""}
+              </b>
             </button>
             <button
               type="button"
+              className="urb"
               onClick={() => dispatch({ type: "redo" })}
-              disabled={future.length === 0}
-              aria-label={`Redo: ulangi perubahan (${future.length} langkah)`}
-              className="h-7 rounded px-2 text-xs text-ink-soft hover:text-ink disabled:opacity-40"
+              disabled={!canRedo}
+              aria-label={t("ws.redoAria", { n: future.length })}
             >
-              Redo <span aria-hidden="true">↪</span>
+              <span>Redo</span>
+              <Redo2 aria-hidden="true" />
             </button>
           </div>
 
           <Button
+            className="w-export"
             variant="primary"
             size="sm"
+            icon={<FileDown size={15} />}
             onClick={onExport}
             disabled={pages.length === 0}
           >
-            Ekspor PDF
+            <span className="lbl">{t("ws.export")}</span>
           </Button>
         </div>
       </div>

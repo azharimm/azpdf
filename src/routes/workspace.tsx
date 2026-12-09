@@ -1,5 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  ArrowUpDown,
+  FilePlus,
+  FileText,
+  Image as ImageIcon,
+  LoaderCircle,
+  Scissors,
+  TriangleAlert,
+} from "lucide-react";
 import { dispatch, useWorkspace, workspaceStore } from "../core/state/store";
 import { normalizeRotation } from "../core/state/workspace";
 import type { PageItem, SourceDoc } from "../core/state/types";
@@ -11,6 +20,7 @@ import {
   formatViolation,
 } from "../core/limits";
 import { JobCancelledError, LatestJob, throwIfCancelled } from "../core/jobs/latest";
+import { useLocale, type MessageKey } from "../core/i18n";
 import { ExportDialog } from "../features/export/ExportDialog";
 import { ImageProject } from "../features/images/ImageProject";
 import { PageGrid } from "../features/workspace/components/PageGrid";
@@ -18,15 +28,18 @@ import { PreviewModal } from "../features/workspace/components/PreviewModal";
 import { WorkspaceToolbar } from "../features/workspace/components/WorkspaceToolbar";
 import { WorkspaceTopBar } from "../features/workspace/components/WorkspaceTopBar";
 import { Button } from "../ui/Button";
+import { Progress } from "../ui/Progress";
+import { Segmented } from "../ui/Segmented";
+import { ThemeToggle } from "../ui/ThemeToggle";
 
 interface WorkspaceSearch {
   aksi?: string;
 }
 
-const HINTS: Record<string, string> = {
-  gabung: "Mode Gabung: tambahkan beberapa PDF ke workspace yang sama.",
-  ambil: "Mode Ambil Halaman: pilih halaman, lalu susun rentang untuk diekspor.",
-  atur: "Mode Atur Halaman: susun ulang, putar, dan hapus halaman.",
+const HINTS: Record<string, { icon: ReactNode; key: MessageKey }> = {
+  gabung: { icon: <FilePlus size={18} />, key: "ws.hint.gabung" },
+  ambil: { icon: <Scissors size={18} />, key: "ws.hint.ambil" },
+  atur: { icon: <ArrowUpDown size={18} />, key: "ws.hint.atur" },
 };
 
 export const Route = createFileRoute("/workspace")({
@@ -53,6 +66,7 @@ function newId(prefix: string): string {
 
 function WorkspaceScreen() {
   const { aksi } = Route.useSearch();
+  const { t } = useLocale();
   const pages = useWorkspace((state) => state.pages);
   const docs = useWorkspace((state) => state.docs);
   const selected = useWorkspace((state) => state.selected);
@@ -66,6 +80,7 @@ function WorkspaceScreen() {
   const [importErrors, setImportErrors] = useState<ImportError[]>([]);
   const [importing, setImporting] = useState(false);
   const importJob = useRef(new LatestJob());
+  const inputRef = useRef<HTMLInputElement>(null);
 
   // Batalkan impor berjalan saat layar dilepas.
   useEffect(() => () => importJob.current.cancel(), []);
@@ -166,6 +181,8 @@ function WorkspaceScreen() {
     dispatch({ type: "reset" });
   };
 
+  const openPicker = () => inputRef.current?.click();
+
   const previewIndex = useMemo(
     () => pages.findIndex((page) => page.id === previewId),
     [pages, previewId],
@@ -181,104 +198,107 @@ function WorkspaceScreen() {
     setImageExport(null);
   };
 
+  const hint = aksi ? HINTS[aksi] : undefined;
+
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="ws min-h-screen bg-canvas">
       <WorkspaceTopBar onExport={() => setPdfExportOpen(true)} />
 
-      <div className="mx-auto max-w-6xl px-4 pt-4">
-        <div
-          role="tablist"
-          aria-label="Mode proyek"
-          className="inline-flex rounded-md border border-line bg-card p-0.5"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === "pdf"}
-            onClick={() => setMode("pdf")}
-            className={`h-8 rounded px-3 text-xs font-medium transition-colors ${
-              mode === "pdf" ? "bg-accent text-white" : "text-ink-soft hover:text-ink"
-            }`}
-          >
-            Proyek PDF
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === "images"}
-            onClick={() => setMode("images")}
-            className={`h-8 rounded px-3 text-xs font-medium transition-colors ${
-              mode === "images" ? "bg-accent text-white" : "text-ink-soft hover:text-ink"
-            }`}
-          >
-            Proyek Gambar ke PDF
-          </button>
+      <input
+        ref={inputRef}
+        type="file"
+        accept="application/pdf,.pdf"
+        multiple
+        hidden
+        onChange={(event) => {
+          const files = Array.from(event.target.files ?? []);
+          if (files.length > 0) handleAddFiles(files);
+          event.target.value = "";
+        }}
+      />
+
+      <div className="wwrap">
+        <div className="wmode">
+          <Segmented<ProjectMode>
+            ariaLabel={t("ws.tabs.aria")}
+            value={mode}
+            onChange={setMode}
+            options={[
+              { value: "pdf", label: t("ws.tab.pdf"), icon: <FileText size={15} /> },
+              { value: "images", label: t("ws.tab.image"), icon: <ImageIcon size={15} /> },
+            ]}
+          />
+          <span className="show-md">
+            <ThemeToggle />
+          </span>
         </div>
-      </div>
 
-      <main id="main" className="mx-auto max-w-6xl px-4 py-5">
-        {mode === "pdf" ? (
-          <>
-            {aksi && HINTS[aksi] ? (
-              <p className="mb-3 rounded-md border border-line bg-card px-3 py-2 text-sm text-ink-soft">
-                {HINTS[aksi]}
-              </p>
-            ) : null}
+        <main id="main">
+          {mode === "pdf" ? (
+            <section className="panel">
+              {hint ? (
+                <p className="hint">
+                  {hint.icon}
+                  <span>{t(hint.key)}</span>
+                </p>
+              ) : null}
 
-            <WorkspaceToolbar onAddFiles={handleAddFiles} onReset={resetWorkspace} />
+              <WorkspaceToolbar onPick={openPicker} onReset={resetWorkspace} />
 
-            {importing ? (
-              <div className="mt-3 flex flex-wrap items-center gap-3 rounded-md border border-line bg-card px-3 py-2 text-sm text-ink-soft">
-                <span role="status" aria-live="polite">
-                  Membaca PDF…
-                </span>
-                <Button size="sm" variant="secondary" onClick={cancelImport}>
-                  Batalkan impor
-                </Button>
-              </div>
-            ) : null}
+              {importing ? (
+                <div className="importing">
+                  <div className="imp-ic" aria-hidden="true">
+                    <LoaderCircle size={20} />
+                  </div>
+                  <div className="imp-t">
+                    <span role="status" aria-live="polite">
+                      {t("ws.reading")}
+                    </span>
+                    <Progress />
+                  </div>
+                  <Button size="sm" variant="secondary" onClick={cancelImport}>
+                    {t("ws.cancelImport")}
+                  </Button>
+                </div>
+              ) : null}
 
-            {importErrors.length > 0 ? (
-              <div
-                role="alert"
-                className="mt-3 rounded-md border border-danger/40 bg-card p-3 text-sm"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <ul className="space-y-1">
+              {importErrors.length > 0 ? (
+                <div className="alert" role="alert">
+                  <TriangleAlert size={18} aria-hidden="true" />
+                  <ul>
                     {importErrors.map((error) => (
-                      <li key={error.name} className="text-danger">
-                        <span className="font-medium">{error.name}</span> —{" "}
-                        {error.message}
+                      <li key={error.name}>
+                        <b>{error.name}</b> — {error.message}
                       </li>
                     ))}
                   </ul>
-                  <button
-                    type="button"
-                    onClick={() => setImportErrors([])}
-                    className="text-xs text-ink-soft hover:text-ink"
-                  >
+                  <Button size="xs" variant="ghost" onClick={() => setImportErrors([])}>
                     Tutup
-                  </button>
+                  </Button>
                 </div>
-              </div>
-            ) : null}
+              ) : null}
 
-            <p aria-live="polite" className="sr-only">
-              {selected.length} halaman terpilih.
-            </p>
+              <p className="sr-only" aria-live="polite">
+                {t("ws.srSelected", { n: selected.length })}
+              </p>
 
-            <section className="mt-4" aria-label="Halaman workspace">
-              <PageGrid onPreview={(page) => setPreviewId(page.id)} />
+              <PageGrid
+                onPreview={(page) => setPreviewId(page.id)}
+                onFiles={handleAddFiles}
+                onPick={openPicker}
+              />
             </section>
-          </>
-        ) : (
-          <ImageProject
-            onExportReady={(imageDocs, imagePages) =>
-              setImageExport({ docs: imageDocs, pages: imagePages })
-            }
-          />
-        )}
-      </main>
+          ) : (
+            <section className="panel">
+              <ImageProject
+                onExportReady={(imageDocs, imagePages) =>
+                  setImageExport({ docs: imageDocs, pages: imagePages })
+                }
+              />
+            </section>
+          )}
+        </main>
+      </div>
 
       <PreviewModal
         open={previewPage !== null}

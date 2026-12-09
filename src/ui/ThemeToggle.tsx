@@ -1,6 +1,12 @@
 import { Moon, Sun, SunMoon } from "lucide-react";
-import { useEffect, useState } from "react";
-import { applyTheme, readThemeMode, writeThemeMode, type ThemeMode } from "../core/theme";
+import { useEffect, useSyncExternalStore } from "react";
+import {
+  getThemeMode,
+  refreshSystemTheme,
+  setThemeMode,
+  subscribeThemeMode,
+  type ThemeMode,
+} from "../core/theme";
 import { useLocale, type MessageKey } from "../core/i18n";
 
 const NEXT: Record<ThemeMode, ThemeMode> = {
@@ -15,32 +21,36 @@ const LABEL_KEYS: Record<ThemeMode, MessageKey> = {
   system: "theme.system",
 };
 
+let systemListenerBound = false;
+
+/**
+ * Baca mode tema dari store bersama dan sikluskan Terang → Gelap → Sistem.
+ * Beberapa instance (topbar + baris tab) tetap sinkron karena berbagi store.
+ */
+function useThemeMode(): [ThemeMode, () => void] {
+  const mode = useSyncExternalStore(
+    subscribeThemeMode,
+    getThemeMode,
+    () => "system" as ThemeMode,
+  );
+
+  useEffect(() => {
+    if (systemListenerBound) return;
+    systemListenerBound = true;
+    const query = matchMedia("(prefers-color-scheme: dark)");
+    query.addEventListener("change", refreshSystemTheme);
+  }, []);
+
+  return [mode, () => setThemeMode(NEXT[mode])];
+}
+
 /**
  * Pengalih tema Terang → Gelap → Sistem. Menampilkan ketiga ikon yang
  * saling silang-pudar sesuai mode aktif (paritas `.theme` paket desain).
  */
 export function ThemeToggle({ className = "" }: { className?: string }) {
-  const [mode, setMode] = useState<ThemeMode>("system");
+  const [mode, cycle] = useThemeMode();
   const { t } = useLocale();
-
-  useEffect(() => {
-    const initial = readThemeMode();
-    setMode(initial);
-    applyTheme(initial);
-    const query = matchMedia("(prefers-color-scheme: dark)");
-    const onChange = () => {
-      if (readThemeMode() === "system") applyTheme("system");
-    };
-    query.addEventListener("change", onChange);
-    return () => query.removeEventListener("change", onChange);
-  }, []);
-
-  const cycle = () => {
-    const next = NEXT[mode];
-    setMode(next);
-    writeThemeMode(next);
-    applyTheme(next);
-  };
 
   const label = t(LABEL_KEYS[mode]);
 

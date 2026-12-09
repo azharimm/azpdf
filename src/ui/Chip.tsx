@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 /** Palet warna chip asal dokumen (indeks dari SourceDoc.colorIndex). */
 export const DOC_COLORS = [
@@ -21,19 +21,14 @@ interface ChipProps {
   className?: string;
 }
 
+/** Chip asal dokumen (paritas `.chip` paket desain, termasuk garis warna). */
 export function Chip({ color, children, className = "" }: ChipProps) {
   return (
-    <span
-      className={`inline-flex max-w-full items-center gap-1.5 rounded border border-line bg-card/80 px-1.5 py-0.5 text-[11px] text-ink-soft ${className}`}
-    >
+    <span className={`chip ${className}`}>
       {color ? (
-        <span
-          aria-hidden="true"
-          className="h-2.5 w-1 rounded-full"
-          style={{ backgroundColor: color }}
-        />
+        <i aria-hidden="true" style={{ "--az-c": color } as CSSProperties} />
       ) : null}
-      <span className="truncate">{children}</span>
+      <span>{children}</span>
     </span>
   );
 }

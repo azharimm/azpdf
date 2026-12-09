@@ -37,3 +37,38 @@ export function applyTheme(mode: ThemeMode): void {
   const resolved = resolveTheme(mode);
   document.documentElement.classList.toggle("dark", resolved === "dark");
 }
+
+/**
+ * Mode tema dibagikan lewat store kecil berbasis langganan supaya beberapa
+ * `ThemeToggle` (mis. satu di topbar, satu di baris tab untuk layar kecil)
+ * tetap sinkron. Tidak ada React di sini agar core tetap bebas framework.
+ */
+type ThemeListener = () => void;
+
+const themeListeners = new Set<ThemeListener>();
+let currentThemeMode: ThemeMode | null = null;
+
+export function getThemeMode(): ThemeMode {
+  if (currentThemeMode === null) currentThemeMode = readThemeMode();
+  return currentThemeMode;
+}
+
+export function setThemeMode(mode: ThemeMode): void {
+  currentThemeMode = mode;
+  writeThemeMode(mode);
+  applyTheme(mode);
+  themeListeners.forEach((listener) => listener());
+}
+
+export function subscribeThemeMode(listener: ThemeListener): () => void {
+  themeListeners.add(listener);
+  return () => themeListeners.delete(listener);
+}
+
+/** Terapkan ulang saat preferensi sistem berubah (hanya bila mode = system). */
+export function refreshSystemTheme(): void {
+  if (getThemeMode() === "system") {
+    applyTheme("system");
+    themeListeners.forEach((listener) => listener());
+  }
+}
